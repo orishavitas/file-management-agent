@@ -1,0 +1,14 @@
+.env
+.venv/
+data/*.db
+staging/*
+!staging/.gitkeep
+!data/.gitkeep
+config/gmail_token.json
+config/gmail_credentials.json
+reports/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
