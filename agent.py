@@ -122,6 +122,58 @@ def cmd_sync(args: argparse.Namespace) -> None:
     print(f"Gmail sync complete: {enqueued} attachments enqueued. Run 'review' to process them.")
 
 
+def cmd_learn(args: argparse.Namespace) -> None:
+    """Extract patterns from move log and update learning store."""
+    settings = _settings()
+    setup_logging()
+
+    from src.learning.store import LearningStore
+    from src.learning.extractor import PatternExtractor
+    from src.learning.mirror import export_to_yaml, import_from_yaml
+
+    # Use separate DB for learning data to keep queue.db clean
+    learn_db = settings.db_path.replace("queue.db", "learning.db")
+    store = LearningStore(learn_db)
+    extractor = PatternExtractor(store)
+
+    if getattr(args, "import_yaml", False):
+        count = import_from_yaml(store)
+        print(f"Imported {count} pattern entries from data/learned-rules.yaml")
+        return
+
+    # Extract from move log
+    updated = extractor.extract_from_move_log(settings.log_path)
+    print(f"Updated {updated} patterns from move log.")
+
+    # Export mirror YAML
+    out = export_to_yaml(store)
+    print(f"Exported learned patterns → {out}")
+    print("Edit data/learned-rules.yaml to adjust certainty, then run: python agent.py learn --import")
+
+
+def cmd_corrections(args: argparse.Namespace) -> None:
+    """Show recent human corrections from the learning store."""
+    settings = _settings()
+    setup_logging()
+
+    from src.learning.store import LearningStore
+
+    learn_db = settings.db_path.replace("queue.db", "learning.db")
+    store = LearningStore(learn_db)
+    corrections = store.get_corrections(limit=20)
+
+    if not corrections:
+        print("No corrections recorded yet.")
+        return
+
+    print(f"\nRecent corrections ({len(corrections)}):\n")
+    for c in corrections:
+        orig = f"{c['original_product']}/{c['original_subfolder']}" if c['original_product'] else "UNMATCHED"
+        corr = f"{c['corrected_product']}/{c['corrected_subfolder']}"
+        src = c['source_path'].split('/')[-1].split('\\')[-1]
+        print(f"  {src}: {orig} → {corr}  [{c['created_at'][:10]}]")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="File Management Agent",
@@ -146,6 +198,13 @@ def main() -> None:
     sync_parser.add_argument("--source", required=True, choices=["gmail"], help="Source to sync from")
     sync_parser.add_argument("--days", type=int, default=7, help="How many days back to search (default: 7)")
 
+    # learn
+    learn_parser = subparsers.add_parser("learn", help="Extract patterns from move log and update learning store")
+    learn_parser.add_argument("--import", dest="import_yaml", action="store_true", help="Import corrections from data/learned-rules.yaml")
+
+    # corrections
+    subparsers.add_parser("corrections", help="Show recent human corrections")
+
     args = parser.parse_args()
 
     dispatch = {
@@ -153,6 +212,8 @@ def main() -> None:
         "review": cmd_review,
         "audit": cmd_audit,
         "sync": cmd_sync,
+        "learn": cmd_learn,
+        "corrections": cmd_corrections,
     }
     dispatch[args.command](args)
 
