@@ -58,3 +58,46 @@ def test_upsert_gmail_label(store):
 def test_get_patterns_empty(store):
     result = store.get_patterns("NonExistentProduct")
     assert result == []
+
+
+# ===== Scorer Tests =====
+
+from src.learning.scorer import Scorer
+
+
+class TestScorer:
+
+    def test_high_confidence_no_history_returns_3(self, tmp_path):
+        store = LearningStore(str(tmp_path / "l.db"))
+        scorer = Scorer(store)
+        result = scorer.score("Apex", "_Docs/Quotes", "keyword:quote", "HIGH", static_certainty=5)
+        assert result == 3  # No history yet → conservative
+
+    def test_high_confidence_with_good_history_returns_high(self, tmp_path):
+        store = LearningStore(str(tmp_path / "l.db"))
+        scorer = Scorer(store)
+        # Simulate 15 correct moves
+        for _ in range(15):
+            store.update_pattern("Apex", "_Docs/Quotes", "keyword:quote", correct=True)
+        result = scorer.score("Apex", "_Docs/Quotes", "keyword:quote", "HIGH", static_certainty=5)
+        assert result == 5
+
+    def test_low_confidence_always_returns_1(self, tmp_path):
+        store = LearningStore(str(tmp_path / "l.db"))
+        scorer = Scorer(store)
+        # Even with perfect history, LOW confidence stays low
+        for _ in range(20):
+            store.update_pattern("Apex", "_Docs", "no_product_match", correct=True)
+        result = scorer.score("Apex", "_Docs", "no_product_match", "LOW", static_certainty=1)
+        assert result == 1
+
+    def test_conflict_returns_1(self, tmp_path):
+        store = LearningStore(str(tmp_path / "l.db"))
+        scorer = Scorer(store)
+        # More wrong than correct → conflict
+        for _ in range(3):
+            store.update_pattern("Swell", "Renderings/01-renders", "ext:.png", correct=True)
+        for _ in range(8):
+            store.update_pattern("Swell", "Renderings/01-renders", "ext:.png", correct=False)
+        result = scorer.score("Swell", "Renderings/01-renders", "ext:.png", "MEDIUM", static_certainty=2)
+        assert result == 1
