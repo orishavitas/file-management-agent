@@ -1,0 +1,435 @@
+# ============================================================
+# FILING RULES — File Management Agent
+# ============================================================
+# This file is the single source of truth for how files get
+# classified and where they go.
+#
+# HOW IT WORKS (read this once):
+#   1. A file arrives (from Downloads or Gmail).
+#   2. The agent checks the filename for a PRODUCT name.
+#   3. The agent checks the file extension and filename keywords
+#      to decide which SUBFOLDER inside that product it belongs in.
+#   4. Keyword rules beat extension rules when both match.
+#   5. If confidence is LOW, the file always goes to manual review.
+#
+# HOW TO EDIT:
+#   - Add a product: copy any block under `products:` and fill it in.
+#   - Add a keyword: add it to the `keywords:` list of the right rule.
+#   - Add a file type: add the extension to the right `extensions:` list.
+#   - Change where something goes: edit the `subfolder:` value.
+#   - Confidence levels: HIGH = batch-approvable, MEDIUM = review recommended,
+#     LOW = always manual.
+#
+# SUBFOLDER NAMES must match the actual folder names in Dropbox exactly.
+#
+# TWO-TIER SCORING SYSTEM:
+#   confidence: HIGH/MEDIUM/LOW
+#     Human-set static rule quality. Describes how reliably this rule
+#     produces a correct filing decision when it fires.
+#   certainty: 1–5
+#     Agent-combined score, visible in the review UI. This starts as a
+#     static value (set below) and is adjusted up or down by the learning
+#     core based on correction history. A file the agent has gotten right
+#     100 times in a row might reach certainty 5; one that keeps getting
+#     corrected might drop to 1 regardless of the static starting point.
+# ============================================================
+
+
+# ============================================================
+# SECTION 1 — PRODUCTS
+# Each product entry tells the agent what names/codes to look
+# for in filenames, and what folder structure to expect.
+# ============================================================
+
+products:
+
+  - name: Apex
+    # What to look for in filenames (case-insensitive, partial match OK)
+    aliases: [apex, APEX]
+    sku_prefix: APX           # SKU codes starting with this also match (e.g. APX-01, 11PAPX4B)
+    status: active            # active | archive (archive = skipped in audit)
+    type: product             # product | collection | accessory | archive
+    folder_template: standard # standard | minimal | collection  (see SECTION 3)
+
+  - name: Swell
+    aliases: [swell, SWELL]
+    sku_prefix: SWL
+    status: active
+    type: product
+    folder_template: standard
+
+  - name: Edge Band
+    aliases: [edge band, edgeband, edge-band]
+    sku_prefix: EDB
+    status: active
+    type: product
+    folder_template: standard
+
+  - name: Cling
+    aliases: [cling, CLING]
+    sku_prefix: CLG
+    status: active
+    type: product
+    folder_template: standard
+    # NOTE: "cling" is a substring of "cling 2" — the matcher checks
+    # longest alias first to avoid false matches.
+
+  - name: Cling 2
+    aliases: [cling 2, cling2, cling-2]
+    sku_prefix: CLG2
+    status: active
+    type: product
+    folder_template: standard
+
+  - name: Plus hub
+    aliases: [plus hub, plushub, plus-hub]
+    sku_prefix: PLHB
+    status: active
+    type: product
+    folder_template: standard
+
+  - name: Rise Freedom
+    aliases: [rise freedom, risefreedom, rise-freedom]
+    sku_prefix: RSF
+    status: active
+    type: product
+    folder_template: standard
+
+  - name: Rise V Bracket
+    aliases: [rise v bracket, rise v, risevbracket, rise-v]
+    sku_prefix: RSVB
+    status: active
+    type: product
+    folder_template: minimal
+
+  - name: Tabit
+    aliases: [tabit, TABIT]
+    sku_prefix: TAB
+    status: active
+    type: product
+    folder_template: standard
+
+  - name: Mac mini
+    aliases: [mac mini, macmini, mac-mini]
+    sku_prefix: MMNI
+    status: active
+    type: product
+    folder_template: minimal
+
+  - name: Mac studio
+    aliases: [mac studio, macstudio, mac-studio]
+    sku_prefix: MSTU
+    status: active
+    type: product
+    folder_template: minimal
+
+  - name: POWER MOVE
+    aliases: [power move, powermove, power-move]
+    sku_prefix: PWM
+    status: active
+    type: product
+    folder_template: minimal
+
+  - name: 10 port 200 watt
+    aliases: [10 port, 10port, 200 watt, 200w, 10p 200w]
+    sku_prefix: "10P"
+    status: active
+    type: product
+    folder_template: standard
+
+  - name: Charge station LVSUN
+    aliases: [charge station, lvsun, charge station lvsun]
+    sku_prefix: LVCS
+    status: active
+    type: product
+    folder_template: standard
+
+  - name: Locks
+    aliases: [lock, locks]
+    sku_prefix: LCK
+    status: active
+    type: accessory
+    folder_template: minimal
+
+  - name: Verifone
+    aliases: [verifone, VERIFONE]
+    sku_prefix: VRF
+    status: active
+    type: collection
+    folder_template: collection
+
+  - name: Universal EMV bracket
+    aliases: [universal emv, emv bracket, universal emv bracket]
+    sku_prefix: UEMV
+    status: active
+    type: product
+    folder_template: minimal
+
+  - name: Table Stand IPAD Mini
+    aliases: [table stand ipad mini, ipad mini stand, idynamo]
+    sku_prefix: TSIM
+    status: active
+    type: product
+    folder_template: minimal
+
+  - name: Accessories
+    aliases: [accessories, accessory]
+    sku_prefix: ""
+    status: active
+    type: collection
+    folder_template: collection
+
+  - name: Stands
+    aliases: [stands, stand]
+    sku_prefix: ""
+    status: active
+    type: collection
+    folder_template: collection
+
+  - name: MADA
+    aliases: [mada, MDA]
+    sku_prefix: MDA
+    status: archive            # Skipped in audit, still matchable for filing
+    type: archive
+    folder_template: minimal
+
+  - name: Customized
+    aliases: [customized, custom, customized for companies]
+    sku_prefix: ""
+    status: active
+    type: collection
+    folder_template: collection
+
+
+# ============================================================
+# SECTION 2 — FILING RULES
+# These rules decide WHERE inside a product folder a file goes.
+#
+# Two types:
+#   extension_rules  — based on file extension (.pdf, .sldprt, etc.)
+#   keyword_rules    — based on words in the filename (beats extension)
+#
+# Priority: keyword_rules always win over extension_rules.
+# Within keyword_rules, the FIRST matching rule wins (order matters).
+# ============================================================
+
+# --- KEYWORD RULES (checked first, override extension rules) ---
+keyword_rules:
+
+  - label: Quote / Pricing
+    keywords: [quote, quotation, pricing, price list, offerta, הצעת מחיר]
+    subfolder: _Docs/Quotes
+    confidence: HIGH
+    certainty: 5
+
+  - label: Product Brief / Spec / PRD
+    keywords: [brief, prd, spec, specification, requirements, req]
+    subfolder: _Assets/Brief _PRD
+    confidence: HIGH
+    certainty: 4
+
+  - label: Bill of Materials
+    keywords: [bom, bill of materials, bill-of-materials]
+    subfolder: _Docs/BOM
+    confidence: HIGH
+    certainty: 5
+
+  - label: Instruction / Manual / Assembly
+    keywords: [instruction, manual, user guide, assembly guide, install guide, הוראות]
+    subfolder: _Press/Instructions
+    confidence: HIGH
+    certainty: 5
+
+  - label: Rendering / Visualization
+    keywords: [render, rendering, visualization, visual, keyshot]
+    subfolder: Renderings/01-renders
+    confidence: HIGH
+    certainty: 4
+
+  - label: Photo / Photo shoot
+    keywords: [photo, pic, picture, photo shoot, photoshoot, lifestyle]
+    subfolder: _Pics n Movies/01
+    confidence: HIGH
+    certainty: 3
+
+  - label: Presentation / Deck
+    keywords: [presentation, deck, pitch, catalog, catalogue]
+    subfolder: _Press/presentations
+    confidence: HIGH
+    certainty: 4
+
+  - label: Logo / Brand / Artwork
+    keywords: [logo, brand, graphic, artwork, branding]
+    subfolder: _Press/logo + graphics
+    confidence: HIGH
+    certainty: 4
+
+  - label: Vendor Pricing
+    keywords: [vendor price, vendor pricing, factory price, supplier price, cost sheet]
+    subfolder: _Docs/pricing for vendor
+    confidence: HIGH
+    certainty: 4
+
+  - label: Packaging / Box
+    keywords: [box, packaging, carton, package, אריזה]
+    subfolder: Production/Box info
+    confidence: HIGH
+    certainty: 4
+
+  - label: Technical Specification
+    keywords: [tech spec, technical spec, datasheet, data sheet]
+    subfolder: Production/Specs
+    confidence: HIGH
+    certainty: 4
+
+
+# --- EXTENSION RULES (fallback when no keyword matches) ---
+extension_rules:
+
+  - label: CAD / SolidWorks files
+    extensions: [.sldprt, .sldasm, .step, .stp, .x_t, .3mf, .igs, .iges, .stl, .f3d, .sat]
+    subfolder: solid/_CAD dev
+    confidence: HIGH
+    certainty: 5
+
+  - label: KeyShot render project
+    extensions: [.bip]
+    subfolder: Renderings/Key Files
+    confidence: HIGH
+    certainty: 5
+
+  - label: Images (default → renders)
+    extensions: [.png, .jpg, .jpeg, .tiff, .tif, .webp, .psd, .ai, .svg]
+    subfolder: Renderings/01-renders
+    confidence: MEDIUM
+    certainty: 2
+    # Note: confidence MEDIUM because a .png could be a photo or a render.
+    # Add "photo" or "render" to filename to get HIGH confidence routing.
+
+  - label: Spreadsheets
+    extensions: [.xlsx, .xls, .csv, .numbers]
+    subfolder: _Docs
+    confidence: MEDIUM
+    certainty: 2
+
+  - label: Presentations
+    extensions: [.pptx, .ppt, .key]
+    subfolder: _Press/presentations
+    confidence: HIGH
+    certainty: 4
+
+  - label: Video
+    extensions: [.mp4, .mov, .avi, .mkv, .m4v]
+    subfolder: _Pics n Movies/01
+    confidence: HIGH
+    certainty: 5
+
+  - label: Archives (cannot classify without extracting)
+    extensions: [.zip, .rar, .7z, .tar, .gz]
+    subfolder: _Docs
+    confidence: LOW
+    certainty: 1
+    # LOW because zip contents are unknown. Review manually.
+
+  - label: Word / Documents
+    extensions: [.docx, .doc, .pages, .rtf]
+    subfolder: _Docs
+    confidence: MEDIUM
+    certainty: 2
+
+
+# ============================================================
+# SECTION 3 — FOLDER TEMPLATES
+# These define the expected subfolder structure for each
+# template type used in products above.
+# Used by the AUDIT command to find gaps.
+# ============================================================
+
+folder_templates:
+
+  standard:
+    # Full product with active design, production, and marketing
+    - Production/Box info
+    - Production/Specs
+    - Renderings/01-renders
+    - Renderings/Grafics for renders
+    - Renderings/Key Files
+    - solid/_CAD dev
+    - solid/_Electronics
+    - solid/_Support Models
+    - _Assets/Brief _PRD
+    - _Assets/Mail
+    - _Assets/Research
+    - _Assets/Tech info
+    - _Docs/BOM
+    - _Docs/pricing for vendor
+    - _Docs/Quotes
+    - _Pics n Movies/01
+    - _Press/Instructions
+    - _Press/logo + graphics
+    - _Press/presentations
+    - _Press/product page
+
+  minimal:
+    # Simple product or accessory — just the essentials
+    - _Docs/Quotes
+    - _Assets/Brief _PRD
+
+  collection:
+    # Group folder (Verifone, Accessories, Stands) — no structure enforced
+    []
+
+
+# ============================================================
+# SECTION 4 — IGNORE PATTERNS
+# Files matching these patterns are silently skipped.
+# The watcher will never enqueue them.
+# ============================================================
+
+ignore:
+  - "*.tmp"          # Browser/OS temp files mid-download
+  - "*.crdownload"   # Chrome incomplete downloads
+  - "*.part"         # Firefox incomplete downloads
+  - "desktop.ini"    # Windows folder metadata
+  - "Thumbs.db"      # Windows thumbnail cache
+  - ".DS_Store"      # macOS folder metadata
+  - "~$*"            # Office lock files (open documents)
+  - "*.lnk"          # Windows shortcuts
+
+
+# ============================================================
+# SECTION 5 — CONFIDENCE REFERENCE
+# What each confidence level means at review time.
+# ============================================================
+
+# HIGH   — Rule matched precisely. Safe to batch-approve (a / a10).
+# MEDIUM — Probable match but ambiguous (e.g. image could be render or photo).
+#          Shown in review list; batch-approvable but flagged visually.
+# LOW    — No product match, multiple product matches, or archive file type.
+#          ALWAYS requires individual review. Never batch-approved automatically.
+
+# --- CERTAINTY SCALE (1–5) ---
+# The certainty field on each rule is the STARTING POINT for the agent's
+# combined score. The learning core adjusts it up or down over time based
+# on correction history — a rule that keeps getting corrected will drift
+# toward 1; one that is consistently right will drift toward 5.
+# These static values reflect the inherent ambiguity of the rule type,
+# independent of any learned history.
+#
+#   5 — Unambiguous. The rule is always correct when it fires.
+#        Examples: .sldprt is always a CAD file; .bip is always KeyShot;
+#        "quote" in a filename always means a quote document.
+#   4 — Very reliable. Nearly always correct; edge cases are rare.
+#        Examples: "brief/spec" keywords, vendor pricing keywords,
+#        packaging keywords, .pptx extension, rendering keywords.
+#   3 — Usually correct but context-dependent. Some false positives expected.
+#        Example: photo keywords ("pic", "picture") can match unrelated filenames.
+#   2 — Weak. The file type or keyword is inherently ambiguous without
+#        additional context. Examples: .png (render or photo?), .xlsx (BOM,
+#        quote, or generic spreadsheet?), .docx (anything).
+#   1 — Fallback. Very low confidence — filing destination is essentially
+#        a best guess. Example: .zip archives whose contents are unknown.
+#
+# The review UI displays the live (learned) certainty score alongside the
+# static confidence label. Files with certainty <= 2 are always flagged
+# for individual review regardless of the confidence field.
