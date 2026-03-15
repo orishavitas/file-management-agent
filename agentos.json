@@ -1,0 +1,18 @@
+{
+  "agentos": {
+    "schema_version": "0.1",
+    "template_version": "0.1",
+    "generated_at": "2026-03-15"
+  },
+  "project": {
+    "name": "file-management-agent",
+    "goal": "Sort unsorted files into correct Dropbox folders, maintain product line folder structure, and sync Gmail/Drive/Monday with local libraries",
+    "preset": "automation",
+    "stack": "Python watchdog, @googleworkspace/cli, @mondaydotcomorg/api, Node.js",
+    "agents": "pm,sw"
+  },
+  "generator": {
+    "source_repo": "AgentOS",
+    "command": "node scripts/new-project.js file-management-agent --preset automation --agents pm,sw --goal Sort unsorted files into correct Dropbox folders, maintain product line folder structure, and sync Gmail/Drive/Monday with local libraries --stack Python watchdog, @googleworkspace/cli, @mondaydotcomorg/api, Node.js --dest C:/Users/OriShavit/Documents/GitHub/file-management-agent"
+  }
+}
