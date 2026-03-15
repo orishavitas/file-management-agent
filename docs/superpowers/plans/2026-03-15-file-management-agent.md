@@ -2,11 +2,13 @@
 
 > **For agentic workers:** REQUIRED: Use superpowers:subagent-driven-development (if subagents available) or superpowers:executing-plans to implement this plan. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build a local Python agent that watches Downloads + Gmail, classifies files by product/type, presents a batch-approvable move list, executes approved moves, and audits the Dropbox product line folder structure.
+**Goal:** Build a local Python agent that watches Downloads + Gmail, classifies files by product/type, presents a batch-approvable move list, executes approved moves, audits the Dropbox product line folder structure, and learns from corrections and Gmail signals over time.
 
-**Architecture:** Micro-module design — one concern per file, ≤150 lines each. SQLite WAL queue as the central bus between ingestion (watcher/gmail) and output (reviewer/executor). All modules communicate through the queue; none import each other directly except via the CLI entrypoint.
+**Architecture:** Micro-module design — one concern per file, ≤150 lines each. SQLite WAL queue as the central bus between ingestion (watcher/gmail) and output (reviewer/executor). Two-layer classification: static rules (`filing-rules.yaml`) + learning core overlay (certainty 1–5). All modules communicate through the queue; none import each other directly except via the CLI entrypoint.
 
 **Tech Stack:** Python 3.11+, uv, pydantic-settings, loguru, watchdog v6, sqlite-utils, google-api-python-client, tenacity, httpx
+
+**Spec docs:** `docs/Architecture.md`, `docs/PRD.md`, `docs/learning-core-design.md`
 
 ---
 
@@ -35,14 +37,19 @@
 | `src/auditor/scanner.py` | Walk product line, compare vs template |
 | `src/auditor/reporter.py` | Generate markdown gap report |
 | `agent.py` | CLI entrypoint — argparse, wires modules together |
-| `config/products.yaml` | All 22 products with SKUs, aliases, expected structure |
-| `config/rules.yaml` | Extension→subfolder + keyword→subfolder rules |
+| `config/filing-rules.yaml` | Products, extension rules, keyword rules, folder templates — single human-editable source of truth. Replaces products.yaml + rules.yaml. |
 | `scripts/ralph/ralph.sh` | Ralph loop script |
 | `scripts/ralph/prd.json` | Ralph user stories |
 | `tests/test_classifier.py` | Unit tests for matcher logic |
 | `tests/test_queue.py` | Unit tests for queue operations |
 | `tests/test_executor.py` | Unit tests for mover (tmp dirs) |
 | `tests/test_auditor.py` | Unit tests for scanner (fixture folder tree) |
+| `src/learning/store.py` | SQLite CRUD — learned_patterns, gmail_senders, gmail_labels, corrections |
+| `src/learning/extractor.py` | Extract patterns from Gmail labels/subjects/threads and move log |
+| `src/learning/scorer.py` | Combine static certainty + learned patterns → final certainty 1–5 |
+| `src/learning/mirror.py` | Export/import learned-rules.yaml ↔ SQLite (human editing round-trip) |
+| `data/learned-rules.yaml` | Auto-generated human-readable mirror of learned patterns (editable) |
+| `tests/test_learning.py` | Unit tests for scorer combination logic and store operations |
 
 ---
 
@@ -2510,4 +2517,1114 @@ Expected: audit report written to `reports/audit_YYYY-MM-DD.md`, compliance summ
 
 ```bash
 git tag v1.0.0 -m "MVP: watch + classify + review + audit + gmail sync"
+```
+
+---
+
+## Chunk 5: Learning Core
+
+**Spec:** `docs/learning-core-design.md`
+
+**Overview:** Four modules (`store`, `scorer`, `extractor`, `mirror`) that overlay static rules with learned certainty 1–5. SQLite-backed with a human-editable YAML mirror.
+
+---
+
+### Task 14: DB Migration + Learning Store
+
+**Files:**
+- Modify: `src/queue/schema.py` — add 4 new tables + `certainty` column migration
+- Create: `src/learning/__init__.py`
+- Create: `src/learning/store.py`
+- Create: `tests/test_learning.py` (store tests)
+
+- [ ] **Step 1: Write failing tests**
+
+Create `tests/test_learning.py`:
+```python
+import pytest
+from pathlib import Path
+from src.queue.schema import init_db
+from src.learning.store import LearningStore
+
+
+@pytest.fixture
+def store(tmp_path):
+    db_path = str(tmp_path / "test.db")
+    init_db(db_path)
+    return LearningStore(db_path)
+
+
+def test_upsert_and_retrieve_pattern(store):
+    store.upsert_pattern(
+        signal_type="gmail_label",
+        signal_value="quotes",
+        product=None,
+        subfolder="_Docs/Quotes",
+        certainty=4,
+        source="gmail_sync",
+    )
+    patterns = store.get_patterns_for_file("invoice.pdf", sender=None, gmail_labels=["quotes"])
+    assert len(patterns) == 1
+    assert patterns[0]["subfolder"] == "_Docs/Quotes"
+    assert patterns[0]["certainty"] == 4
+
+
+def test_upsert_increments_hit_count(store):
+    for _ in range(3):
+        store.upsert_pattern("gmail_label", "quotes", None, "_Docs/Quotes", 4, "gmail_sync")
+    patterns = store.all_patterns()
+    assert patterns[0]["hit_count"] == 3
+
+
+def test_adjust_certainty_increments(store):
+    store.upsert_pattern("sender", "hiba@co.com", "Apex", None, 2, "correction")
+    p = store.all_patterns()[0]
+    store.adjust_certainty(p["id"], +1)
+    updated = store.all_patterns()[0]
+    assert updated["certainty"] == 3
+
+
+def test_adjust_certainty_clamped(store):
+    store.upsert_pattern("sender", "x@co.com", "Apex", None, 5, "gmail_sync")
+    p = store.all_patterns()[0]
+    store.adjust_certainty(p["id"], +2)  # Should not exceed 5
+    assert store.all_patterns()[0]["certainty"] == 5
+
+
+def test_record_correction(store):
+    # Need a queue item first — insert directly
+    import sqlite3
+    conn = sqlite3.connect(store.db_path)
+    conn.execute(
+        "INSERT INTO pending_moves (source_path, dest_path, product, subfolder, confidence, source_rule) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        ("/src/f.pdf", "/dst/f.pdf", "Apex", "_Docs", "HIGH", "ext:.pdf")
+    )
+    conn.commit()
+    conn.close()
+
+    store.record_correction(1, "Apex", "_Docs", "Apex", "_Docs/Quotes")
+    rates = store.correction_rate_by_rule()
+    assert isinstance(rates, dict)
+
+
+def test_promote_sender_at_threshold(store):
+    store.upsert_sender("hiba@co.com", "Apex", confirmed=True)
+    store.upsert_sender("hiba@co.com", "Apex", confirmed=True)
+    store.upsert_sender("hiba@co.com", "Apex", confirmed=True)
+    promoted = store.promote_sender_if_threshold("hiba@co.com", threshold=3)
+    assert promoted is True
+    sender = store.get_sender("hiba@co.com")
+    assert sender["certainty"] == 4
+```
+
+- [ ] **Step 2: Run — verify fails**
+
+```bash
+uv run pytest tests/test_learning.py -v
+```
+
+Expected: `ImportError`.
+
+- [ ] **Step 3: Extend `src/queue/schema.py` with learning tables**
+
+Append to the existing `DDL` string in `schema.py`:
+
+```python
+LEARNING_DDL = """
+ALTER TABLE pending_moves ADD COLUMN certainty INTEGER NOT NULL DEFAULT 3;
+
+CREATE TABLE IF NOT EXISTS learned_patterns (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    signal_type      TEXT NOT NULL CHECK (signal_type IN (
+                         'gmail_label','sender','subject_pattern',
+                         'thread','filename_keyword','move_log')),
+    signal_value     TEXT NOT NULL,
+    product          TEXT,
+    subfolder        TEXT,
+    certainty        INTEGER NOT NULL DEFAULT 2 CHECK (certainty BETWEEN 1 AND 5),
+    hit_count        INTEGER NOT NULL DEFAULT 1,
+    correction_count INTEGER NOT NULL DEFAULT 0,
+    note             TEXT,
+    created_at       TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at       TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (signal_type, signal_value, product, subfolder)
+);
+CREATE INDEX IF NOT EXISTS idx_lp_signal ON learned_patterns (signal_type, signal_value);
+CREATE INDEX IF NOT EXISTS idx_lp_product ON learned_patterns (product);
+
+CREATE TABLE IF NOT EXISTS gmail_senders (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    email           TEXT NOT NULL UNIQUE,
+    product         TEXT NOT NULL,
+    certainty       INTEGER NOT NULL DEFAULT 2 CHECK (certainty BETWEEN 1 AND 5),
+    hit_count       INTEGER NOT NULL DEFAULT 1,
+    confirmed_count INTEGER NOT NULL DEFAULT 0,
+    updated_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_gs_email ON gmail_senders (email);
+
+CREATE TABLE IF NOT EXISTS gmail_labels (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    label_name  TEXT NOT NULL UNIQUE,
+    label_id    TEXT NOT NULL,
+    subfolder   TEXT NOT NULL,
+    certainty   INTEGER NOT NULL DEFAULT 4 CHECK (certainty BETWEEN 1 AND 5),
+    updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS corrections (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    queue_item_id       INTEGER NOT NULL REFERENCES pending_moves(id),
+    original_product    TEXT NOT NULL,
+    original_subfolder  TEXT NOT NULL,
+    corrected_product   TEXT NOT NULL,
+    corrected_subfolder TEXT NOT NULL,
+    correction_source   TEXT NOT NULL DEFAULT 'cli',
+    created_at          TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_corr_queue ON corrections (queue_item_id);
+CREATE INDEX IF NOT EXISTS idx_corr_product ON corrections (original_product, original_subfolder);
+"""
+```
+
+Update `init_db()` to also run `LEARNING_DDL`, using `executescript` (which ignores `ALTER TABLE` if the column already exists via try/except):
+
+```python
+def init_db(db_path: str) -> None:
+    Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(db_path)
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA synchronous=NORMAL")
+    conn.executescript(DDL)
+    # Learning tables — ALTER TABLE is idempotent via try/except
+    try:
+        conn.execute("ALTER TABLE pending_moves ADD COLUMN certainty INTEGER NOT NULL DEFAULT 3")
+        conn.commit()
+    except sqlite3.OperationalError:
+        pass  # Column already exists
+    # Split LEARNING_DDL to skip the ALTER TABLE line (already handled above)
+    learning_stmts = "\n".join(
+        s for s in LEARNING_DDL.strip().splitlines()
+        if not s.strip().startswith("ALTER TABLE")
+    )
+    conn.executescript(learning_stmts)
+    conn.commit()
+    conn.close()
+```
+
+- [ ] **Step 4: Create `src/learning/__init__.py`**
+
+Empty file.
+
+```bash
+mkdir -p src/learning
+touch src/learning/__init__.py
+```
+
+- [ ] **Step 5: Write `src/learning/store.py`**
+
+```python
+import sqlite3
+from typing import Optional
+from loguru import logger
+
+
+class LearningStore:
+    """
+    SQLite CRUD for all four learning tables.
+    All writes call _export_mirror() via agent.py after the operation —
+    store.py itself does not import mirror.py to avoid circular deps.
+    """
+
+    def __init__(self, db_path: str) -> None:
+        self.db_path = db_path
+
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL")
+        return conn
+
+    # ── Patterns ──────────────────────────────────────────────────────────
+
+    def upsert_pattern(
+        self,
+        signal_type: str,
+        signal_value: str,
+        product: Optional[str],
+        subfolder: Optional[str],
+        certainty: int,
+        source: str,
+        note: str = "",
+    ) -> int:
+        with self._connect() as conn:
+            cur = conn.execute(
+                """INSERT INTO learned_patterns
+                   (signal_type, signal_value, product, subfolder, certainty, note)
+                   VALUES (?, ?, ?, ?, ?, ?)
+                   ON CONFLICT(signal_type, signal_value, product, subfolder)
+                   DO UPDATE SET
+                     hit_count = hit_count + 1,
+                     updated_at = datetime('now')""",
+                (signal_type, signal_value, product, subfolder, certainty, note),
+            )
+            return cur.lastrowid  # type: ignore[return-value]
+
+    def get_patterns_for_file(
+        self,
+        filename: str,
+        sender: Optional[str],
+        gmail_labels: list[str],
+    ) -> list[dict]:
+        """Return all patterns matching this file's context, ordered by certainty desc."""
+        results = []
+        with self._connect() as conn:
+            # Label-based patterns
+            for label in gmail_labels:
+                rows = conn.execute(
+                    "SELECT * FROM learned_patterns WHERE signal_type='gmail_label' AND signal_value=?",
+                    (label,)
+                ).fetchall()
+                results.extend([dict(r) for r in rows])
+            # Sender-based patterns
+            if sender:
+                rows = conn.execute(
+                    "SELECT * FROM learned_patterns WHERE signal_type='sender' AND signal_value=?",
+                    (sender,)
+                ).fetchall()
+                results.extend([dict(r) for r in rows])
+            # Filename keyword patterns
+            rows = conn.execute(
+                "SELECT * FROM learned_patterns WHERE signal_type='filename_keyword'"
+            ).fetchall()
+            stem = filename.lower()
+            results.extend([dict(r) for r in rows if r["signal_value"].lower() in stem])
+
+        # Deduplicate by id, sort by certainty desc
+        seen = set()
+        unique = []
+        for r in results:
+            if r["id"] not in seen:
+                seen.add(r["id"])
+                unique.append(r)
+        return sorted(unique, key=lambda x: x["certainty"], reverse=True)
+
+    def adjust_certainty(self, pattern_id: int, delta: int) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """UPDATE learned_patterns SET
+                   certainty = MAX(1, MIN(5, certainty + ?)),
+                   updated_at = datetime('now')
+                   WHERE id = ?""",
+                (delta, pattern_id),
+            )
+
+    def delete_pattern(self, pattern_id: int) -> None:
+        with self._connect() as conn:
+            conn.execute("DELETE FROM learned_patterns WHERE id=?", (pattern_id,))
+
+    def all_patterns(self) -> list[dict]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM learned_patterns ORDER BY certainty DESC, hit_count DESC"
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    # ── Senders ───────────────────────────────────────────────────────────
+
+    def upsert_sender(self, email: str, product: str, confirmed: bool) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """INSERT INTO gmail_senders (email, product, confirmed_count)
+                   VALUES (?, ?, ?)
+                   ON CONFLICT(email) DO UPDATE SET
+                     hit_count = hit_count + 1,
+                     confirmed_count = confirmed_count + ?,
+                     updated_at = datetime('now')""",
+                (email, product, 1 if confirmed else 0, 1 if confirmed else 0),
+            )
+
+    def get_sender(self, email: str) -> Optional[dict]:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM gmail_senders WHERE email=?", (email,)
+            ).fetchone()
+            return dict(row) if row else None
+
+    def promote_sender_if_threshold(self, email: str, threshold: int = 3) -> bool:
+        sender = self.get_sender(email)
+        if sender and sender["confirmed_count"] >= threshold and sender["certainty"] < 4:
+            with self._connect() as conn:
+                conn.execute(
+                    "UPDATE gmail_senders SET certainty=4, updated_at=datetime('now') WHERE email=?",
+                    (email,),
+                )
+            logger.info(f"Sender promoted to certainty=4: {email}")
+            return True
+        return False
+
+    # ── Labels ────────────────────────────────────────────────────────────
+
+    def upsert_label(
+        self, label_name: str, label_id: str, subfolder: str, certainty: int
+    ) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """INSERT INTO gmail_labels (label_name, label_id, subfolder, certainty)
+                   VALUES (?, ?, ?, ?)
+                   ON CONFLICT(label_name) DO UPDATE SET
+                     label_id=excluded.label_id,
+                     subfolder=excluded.subfolder,
+                     updated_at=datetime('now')""",
+                (label_name, label_id, subfolder, certainty),
+            )
+
+    def get_label(self, label_name: str) -> Optional[dict]:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM gmail_labels WHERE label_name=?", (label_name,)
+            ).fetchone()
+            return dict(row) if row else None
+
+    def all_labels(self) -> list[dict]:
+        with self._connect() as conn:
+            return [dict(r) for r in conn.execute("SELECT * FROM gmail_labels").fetchall()]
+
+    def all_senders(self) -> list[dict]:
+        with self._connect() as conn:
+            return [dict(r) for r in conn.execute(
+                "SELECT * FROM gmail_senders ORDER BY certainty DESC, hit_count DESC"
+            ).fetchall()]
+
+    # ── Corrections ───────────────────────────────────────────────────────
+
+    def record_correction(
+        self,
+        queue_item_id: int,
+        original_product: str,
+        original_subfolder: str,
+        corrected_product: str,
+        corrected_subfolder: str,
+        source: str = "cli",
+    ) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """INSERT INTO corrections
+                   (queue_item_id, original_product, original_subfolder,
+                    corrected_product, corrected_subfolder, correction_source)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (queue_item_id, original_product, original_subfolder,
+                 corrected_product, corrected_subfolder, source),
+            )
+
+    def correction_rate_by_rule(self) -> dict[str, float]:
+        with self._connect() as conn:
+            total = conn.execute(
+                "SELECT original_product||'/'||original_subfolder as rule, COUNT(*) as n "
+                "FROM corrections GROUP BY rule"
+            ).fetchall()
+            return {row["rule"]: row["n"] for row in total}
+
+    def import_from_yaml(self, data: dict) -> int:
+        """Overwrite learned_patterns from parsed YAML data. Returns count written."""
+        count = 0
+        for p in data.get("patterns", []):
+            self.upsert_pattern(
+                signal_type=p["signal_type"],
+                signal_value=p["signal_value"],
+                product=p.get("product"),
+                subfolder=p.get("subfolder"),
+                certainty=int(p["certainty"]),
+                source="yaml_import",
+                note=p.get("note", ""),
+            )
+            count += 1
+        return count
+```
+
+- [ ] **Step 6: Run tests — verify pass**
+
+```bash
+uv run pytest tests/test_learning.py -v
+```
+
+Expected: 6 passed.
+
+- [ ] **Step 7: Commit**
+
+```bash
+git add src/queue/schema.py src/learning/ tests/test_learning.py
+git commit -m "feat: learning core DB schema + LearningStore CRUD"
+```
+
+---
+
+### Task 15: Scorer
+
+**Files:**
+- Create: `src/learning/scorer.py`
+
+- [ ] **Step 1: Write failing test (add to `tests/test_learning.py`)**
+
+Append to `tests/test_learning.py`:
+```python
+from src.learning.scorer import score
+from src.classifier.base import ClassificationResult
+
+
+def _make_result(confidence: str) -> ClassificationResult:
+    return ClassificationResult(
+        source_path="/downloads/test.pdf",
+        product="Apex",
+        subfolder="_Docs/Quotes",
+        dest_path=None,
+        confidence=confidence,
+        source_rule="keyword:quote",
+    )
+
+
+def test_score_high_static_no_learned():
+    result = _make_result("HIGH")
+    scored = score(result, [])
+    assert scored.certainty == 3  # HIGH alone = 3
+
+
+def test_score_high_static_with_learned_5():
+    result = _make_result("HIGH")
+    learned = [{"id": 1, "signal_type": "gmail_label", "signal_value": "quotes",
+                "product": "Apex", "subfolder": "_Docs/Quotes", "certainty": 5,
+                "hit_count": 10, "correction_count": 0}]
+    scored = score(result, learned)
+    assert scored.certainty == 5
+
+
+def test_score_conflict_returns_1():
+    result = _make_result("HIGH")
+    # Learned says different subfolder → conflict
+    learned = [{"id": 2, "signal_type": "sender", "signal_value": "x@co.com",
+                "product": "Apex", "subfolder": "_Assets/Brief _PRD", "certainty": 5,
+                "hit_count": 3, "correction_count": 0}]
+    scored = score(result, learned)
+    assert scored.certainty == 1
+    assert scored.conflict is True
+
+
+def test_score_low_static_capped_at_4():
+    result = ClassificationResult(
+        source_path="/downloads/archive.zip",
+        product="Apex", subfolder="_Docs", dest_path=None,
+        confidence="LOW", source_rule="ext:.zip",
+    )
+    learned = [{"id": 3, "signal_type": "gmail_label", "signal_value": "files",
+                "product": "Apex", "subfolder": "_Docs", "certainty": 5,
+                "hit_count": 5, "correction_count": 0}]
+    scored = score(result, learned)
+    assert scored.certainty <= 4  # LOW can never reach 5
+```
+
+- [ ] **Step 2: Run — verify fails**
+
+```bash
+uv run pytest tests/test_learning.py::test_score_high_static_no_learned -v
+```
+
+Expected: `ImportError`.
+
+- [ ] **Step 3: Write `src/learning/scorer.py`**
+
+```python
+from dataclasses import dataclass, field
+from src.classifier.base import ClassificationResult
+
+# Combination matrix: (static_confidence, best_learned_certainty) → final_certainty
+# None = no learned patterns available
+_MATRIX: dict[tuple[str, int | None], int] = {
+    ("HIGH",   5): 5, ("HIGH",   4): 5, ("HIGH",   3): 4,
+    ("HIGH",   2): 3, ("HIGH",   None): 3,
+    ("MEDIUM", 5): 4, ("MEDIUM", 4): 4, ("MEDIUM", 3): 3,
+    ("MEDIUM", 2): 2, ("MEDIUM", None): 2,
+    ("LOW",    5): 4, ("LOW",    4): 3, ("LOW",    3): 2,
+    ("LOW",    2): 1, ("LOW",    1): 1, ("LOW",    None): 1,
+}
+
+
+@dataclass
+class ScoredResult:
+    product: str
+    subfolder: str
+    static_confidence: str       # HIGH | MEDIUM | LOW
+    certainty: int               # 1-5
+    signals: list[str] = field(default_factory=list)
+    conflict: bool = False
+
+
+def score(
+    static_result: ClassificationResult,
+    learned_patterns: list[dict],
+) -> ScoredResult:
+    """
+    Combine static ClassificationResult with learned patterns → ScoredResult.
+    Conflict (static and learned disagree on destination) → certainty=1.
+    LOW static confidence is capped at certainty=4 regardless of learning.
+    """
+    signals: list[str] = [
+        f"static: {static_result.source_rule} → "
+        f"{static_result.product}/{static_result.subfolder} ({static_result.confidence})"
+    ]
+
+    if not learned_patterns:
+        c = _MATRIX.get((static_result.confidence, None), 2)
+        return ScoredResult(
+            product=static_result.product or "",
+            subfolder=static_result.subfolder or "",
+            static_confidence=static_result.confidence,
+            certainty=c,
+            signals=signals,
+        )
+
+    # Conflict check: any learned pattern pointing to a different destination?
+    conflicts = [
+        p for p in learned_patterns
+        if (p.get("product") and p["product"] != static_result.product)
+        or (p.get("subfolder") and p["subfolder"] != static_result.subfolder)
+    ]
+    if conflicts:
+        p = conflicts[0]
+        signals.append(
+            f"CONFLICT: learned {p['signal_type']}={p['signal_value']} → "
+            f"{p.get('product')}/{p.get('subfolder')} (certainty={p['certainty']})"
+        )
+        return ScoredResult(
+            product=static_result.product or "",
+            subfolder=static_result.subfolder or "",
+            static_confidence=static_result.confidence,
+            certainty=1,
+            signals=signals,
+            conflict=True,
+        )
+
+    best = learned_patterns[0]  # Already sorted by certainty desc
+    best_certainty = best["certainty"]
+    signals.append(
+        f"learned: {best['signal_type']}={best['signal_value']} "
+        f"(certainty={best_certainty}, hits={best['hit_count']})"
+    )
+
+    key = (static_result.confidence, best_certainty)
+    final = _MATRIX.get(key, _MATRIX.get((static_result.confidence, None), 2))
+    return ScoredResult(
+        product=static_result.product or "",
+        subfolder=static_result.subfolder or "",
+        static_confidence=static_result.confidence,
+        certainty=final,
+        signals=signals,
+    )
+```
+
+- [ ] **Step 4: Run tests — verify pass**
+
+```bash
+uv run pytest tests/test_learning.py -v
+```
+
+Expected: 10 passed.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add src/learning/scorer.py tests/test_learning.py
+git commit -m "feat: certainty scorer — combination matrix + conflict detection"
+```
+
+---
+
+### Task 16: Extractor + Mirror
+
+**Files:**
+- Create: `src/learning/extractor.py`
+- Create: `src/learning/mirror.py`
+
+*(No unit tests — Gmail extractor requires live credentials; mirror tested via integration smoke test.)*
+
+- [ ] **Step 1: Write `src/learning/extractor.py`**
+
+```python
+import re
+from pathlib import Path
+from loguru import logger
+import yaml
+from src.learning.store import LearningStore
+
+
+class GmailSignalExtractor:
+    """
+    Extracts learning signals from Gmail:
+      - Label → subfolder mappings (from users.labels.list)
+      - Subject line patterns → product + subfolder
+      - Sender inference (passive — stored, promoted after 3 confirms)
+      - Thread context (all attachments in a confirmed-product thread inherit product)
+    """
+
+    def __init__(self, gmail_service, store: LearningStore, rules_path: str) -> None:
+        self.service = gmail_service
+        self.store = store
+        with open(rules_path, encoding="utf-8") as f:
+            self._rules = yaml.safe_load(f)
+
+    def sync_labels(self) -> int:
+        """Fetch all Gmail labels, match against keyword_rules, upsert to gmail_labels table."""
+        result = self.service.users().labels().list(userId="me").execute()
+        labels = result.get("labels", [])
+        synced = 0
+        keyword_rules = self._rules.get("keyword_rules", [])
+
+        for label in labels:
+            name = label.get("name", "").lower()
+            label_id = label.get("id", "")
+            for rule in keyword_rules:
+                if any(kw.lower() in name for kw in rule.get("keywords", [])):
+                    self.store.upsert_label(
+                        label_name=label["name"],
+                        label_id=label_id,
+                        subfolder=rule["subfolder"],
+                        certainty=rule.get("certainty", 4),
+                    )
+                    logger.info(f"Learned Gmail label: {label['name']} → {rule['subfolder']}")
+                    synced += 1
+                    break
+
+        return synced
+
+    def extract_from_message(self, message: dict) -> None:
+        """
+        Given a fetched Gmail message dict, extract sender + subject signals.
+        Stores passively — sender only becomes a hard rule after 3 confirmed moves.
+        """
+        headers = message.get("payload", {}).get("headers", [])
+        sender = next((h["value"] for h in headers if h["name"].lower() == "from"), "")
+        subject = next((h["value"] for h in headers if h["name"].lower() == "subject"), "")
+
+        # Extract email address from "Name <email>" format
+        m = re.search(r"<([^>]+)>", sender)
+        email = m.group(1).lower() if m else sender.lower()
+
+        # Subject pattern: look for product alias matches
+        products = self._rules.get("products", [])
+        for product in products:
+            aliases = [a.lower() for a in product.get("aliases", [])]
+            if any(alias in subject.lower() for alias in aliases if alias):
+                # Store subject pattern signal
+                pattern_key = f"{product['name'].lower()} " + self._extract_doc_type(subject)
+                if pattern_key.strip():
+                    subfolder = self._infer_subfolder_from_subject(subject)
+                    self.store.upsert_pattern(
+                        signal_type="subject_pattern",
+                        signal_value=pattern_key.strip(),
+                        product=product["name"],
+                        subfolder=subfolder,
+                        certainty=3,
+                        source="gmail_sync",
+                    )
+                # Store sender (passive — not confirmed yet)
+                if email:
+                    self.store.upsert_sender(email, product["name"], confirmed=False)
+                break
+
+    def _extract_doc_type(self, subject: str) -> str:
+        keyword_rules = self._rules.get("keyword_rules", [])
+        s = subject.lower()
+        for rule in keyword_rules:
+            for kw in rule.get("keywords", []):
+                if kw.lower() in s:
+                    return kw.lower()
+        return ""
+
+    def _infer_subfolder_from_subject(self, subject: str) -> str:
+        keyword_rules = self._rules.get("keyword_rules", [])
+        s = subject.lower()
+        for rule in keyword_rules:
+            for kw in rule.get("keywords", []):
+                if kw.lower() in s:
+                    return rule["subfolder"]
+        return ""
+
+
+class MoveLogExtractor:
+    """
+    Re-analyzes logs/moves.jsonl to compute per-rule correction rates.
+    Caller uses results to adjust certainty on learned_patterns.
+    """
+
+    def __init__(self, log_path: str, store: LearningStore) -> None:
+        self.log_path = Path(log_path)
+        self.store = store
+
+    def analyze(self) -> dict:
+        """
+        Returns {rule_label: {total, corrections, correction_rate}}.
+        Cross-references corrections table with source_rule in moves log.
+        """
+        if not self.log_path.exists():
+            return {}
+
+        import json
+        moves: list[dict] = []
+        for line in self.log_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                moves.append(json.loads(line))
+
+        correction_rates = self.store.correction_rate_by_rule()
+        executed = [m for m in moves if m.get("status") == "executed"]
+
+        summary: dict[str, dict] = {}
+        for move in executed:
+            rule_key = f"{move.get('product', '')}/{move.get('subfolder', '')}"
+            if rule_key not in summary:
+                summary[rule_key] = {"total": 0, "corrections": 0}
+            summary[rule_key]["total"] += 1
+            summary[rule_key]["corrections"] = correction_rates.get(rule_key, 0)
+
+        for key, data in summary.items():
+            if data["total"] > 0:
+                data["correction_rate"] = data["corrections"] / data["total"]
+            else:
+                data["correction_rate"] = 0.0
+
+        return summary
+```
+
+- [ ] **Step 2: Write `src/learning/mirror.py`**
+
+```python
+from datetime import datetime, timezone
+from pathlib import Path
+from loguru import logger
+import yaml
+from src.learning.store import LearningStore
+
+
+class LearningMirror:
+    """
+    Bidirectional sync between SQLite learned state and data/learned-rules.yaml.
+    YAML is human-readable and human-editable.
+    SQLite is the runtime source of truth.
+    """
+
+    HEADER = """\
+# ============================================================
+# LEARNED RULES — auto-generated by file-management-agent
+# Human-editable: edit certainty (1-5) or add/delete blocks.
+# DO NOT edit signal_type, signal_value, product, subfolder —
+# these are keys. Changes to them are ignored.
+# After editing: run  python agent.py learn --apply
+# ============================================================
+"""
+
+    def __init__(self, store: LearningStore, yaml_path: str) -> None:
+        self.store = store
+        self.yaml_path = Path(yaml_path)
+
+    def export(self) -> None:
+        """Write current SQLite state to YAML. Called after every store update."""
+        patterns = self.store.all_patterns()
+        senders = self.store.all_senders()
+        labels = self.store.all_labels()
+
+        data = {
+            "last_updated": datetime.now(timezone.utc).isoformat(),
+            "total_patterns": len(patterns),
+            "total_senders": len(senders),
+            "total_labels": len(labels),
+            "patterns": [
+                {
+                    "signal_type": p["signal_type"],
+                    "signal_value": p["signal_value"],
+                    "product": p["product"],
+                    "subfolder": p["subfolder"],
+                    "certainty": p["certainty"],
+                    "hit_count": p["hit_count"],
+                    "correction_count": p["correction_count"],
+                    "note": p.get("note") or "",
+                }
+                for p in patterns
+            ],
+            "gmail_senders": [
+                {
+                    "email": s["email"],
+                    "product": s["product"],
+                    "certainty": s["certainty"],
+                    "hit_count": s["hit_count"],
+                    "confirmed_count": s["confirmed_count"],
+                }
+                for s in senders
+            ],
+            "gmail_labels": [
+                {
+                    "label_name": l["label_name"],
+                    "label_id": l["label_id"],
+                    "subfolder": l["subfolder"],
+                    "certainty": l["certainty"],
+                }
+                for l in labels
+            ],
+        }
+
+        self.yaml_path.parent.mkdir(parents=True, exist_ok=True)
+        with self.yaml_path.open("w", encoding="utf-8") as f:
+            f.write(self.HEADER)
+            yaml.dump(data, f, allow_unicode=True, sort_keys=False, default_flow_style=False)
+        logger.info(f"Exported {len(patterns)} learned patterns to {self.yaml_path}")
+
+    def import_edits(self) -> dict:
+        """Read YAML, validate, diff against SQLite, apply. Returns summary dict."""
+        if not self.yaml_path.exists():
+            return {"error": "learned-rules.yaml not found. Run: python agent.py learn --export"}
+
+        with self.yaml_path.open(encoding="utf-8") as f:
+            data = yaml.safe_load(f)
+
+        errors = self._validate(data)
+        if errors:
+            return {"errors": errors, "updated": 0, "deleted": 0, "added": 0}
+
+        # Import patterns — store handles upsert
+        count = self.store.import_from_yaml(data)
+
+        # Delete patterns removed from YAML
+        current_ids = {p["id"] for p in self.store.all_patterns()}
+        yaml_keys = {
+            (p["signal_type"], p["signal_value"], p.get("product"), p.get("subfolder"))
+            for p in data.get("patterns", [])
+        }
+        deleted = 0
+        for p in self.store.all_patterns():
+            key = (p["signal_type"], p["signal_value"], p.get("product"), p.get("subfolder"))
+            if key not in yaml_keys:
+                self.store.delete_pattern(p["id"])
+                deleted += 1
+
+        self.export()  # Regenerate canonical YAML
+        return {"updated": count, "deleted": deleted, "added": 0, "errors": []}
+
+    def _validate(self, data: dict) -> list[str]:
+        errors = []
+        valid_types = {"gmail_label", "sender", "subject_pattern", "thread",
+                       "filename_keyword", "move_log"}
+        for i, p in enumerate(data.get("patterns", [])):
+            if p.get("signal_type") not in valid_types:
+                errors.append(f"Pattern {i}: invalid signal_type '{p.get('signal_type')}'")
+            cert = p.get("certainty")
+            if not isinstance(cert, int) or not (1 <= cert <= 5):
+                errors.append(f"Pattern {i}: certainty must be int 1-5, got '{cert}'")
+        return errors
+```
+
+- [ ] **Step 3: Smoke test mirror export**
+
+```bash
+uv run python -c "
+from src.queue.schema import init_db
+from src.learning.store import LearningStore
+from src.learning.mirror import LearningMirror
+import os; os.makedirs('data', exist_ok=True)
+init_db('data/queue.db')
+store = LearningStore('data/queue.db')
+store.upsert_pattern('gmail_label', 'quotes', None, '_Docs/Quotes', 4, 'test')
+mirror = LearningMirror(store, 'data/learned-rules.yaml')
+mirror.export()
+print('Mirror export OK')
+"
+```
+
+Expected: `Mirror export OK`, `data/learned-rules.yaml` created.
+
+- [ ] **Step 4: Commit**
+
+```bash
+git add src/learning/extractor.py src/learning/mirror.py
+git commit -m "feat: Gmail signal extractor + YAML mirror export/import"
+```
+
+---
+
+### Task 17: Wire learning core into agent.py + review CLI
+
+**Files:**
+- Modify: `agent.py` — add `learn` and `correct` commands; apply scorer to classify pipeline
+- Modify: `src/executor/reviewer.py` — correction hook on skip/redirect
+
+- [ ] **Step 1: Add `learn` and `correct` subcommands to `agent.py`**
+
+Add to the `subparsers` block in `agent.py`:
+
+```python
+learn_parser = subparsers.add_parser("learn", help="Update learning core from signals")
+learn_group = learn_parser.add_mutually_exclusive_group()
+learn_group.add_argument("--from", dest="learn_from", choices=["gmail-labels", "move-log"])
+learn_group.add_argument("--apply", action="store_true", help="Apply learned-rules.yaml → SQLite")
+learn_group.add_argument("--export", action="store_true", help="Regenerate learned-rules.yaml from SQLite")
+learn_group.add_argument("--status", action="store_true", help="Print learning summary")
+learn_parser.add_argument("--dry-run", action="store_true")
+
+correct_parser = subparsers.add_parser("correct", help="Record a manual correction")
+correct_parser.add_argument("queue_id", type=int)
+correct_parser.add_argument("--dest", required=True, help="Correct destination: 'Product/subfolder'")
+```
+
+Add the command handlers:
+
+```python
+def cmd_learn(settings: Settings, args) -> None:
+    from src.learning.store import LearningStore
+    from src.learning.mirror import LearningMirror
+
+    store = LearningStore(settings.db_path)
+    mirror = LearningMirror(store, "data/learned-rules.yaml")
+
+    if args.learn_from == "gmail-labels":
+        from src.gmail.auth import get_credentials
+        from src.learning.extractor import GmailSignalExtractor
+        from googleapiclient.discovery import build
+        creds = get_credentials(settings.gmail_credentials_path, settings.gmail_token_path)
+        service = build("gmail", "v1", credentials=creds)
+        extractor = GmailSignalExtractor(service, store, "config/filing-rules.yaml")
+        count = extractor.sync_labels()
+        mirror.export()
+        print(f"Synced {count} Gmail labels → learned rules.")
+
+    elif args.learn_from == "move-log":
+        from src.learning.extractor import MoveLogExtractor
+        extractor = MoveLogExtractor(settings.log_path, store)
+        summary = extractor.analyze()
+        adjusted = 0
+        for rule, data in summary.items():
+            if data.get("correction_rate", 0) > 0.3:
+                # Find and decrement patterns for this rule
+                for p in store.all_patterns():
+                    dest = f"{p.get('product') or ''}/{p.get('subfolder') or ''}"
+                    if dest == rule:
+                        store.adjust_certainty(p["id"], -1)
+                        adjusted += 1
+        mirror.export()
+        print(f"Move log analyzed. Adjusted certainty for {adjusted} pattern(s).")
+        for rule, data in summary.items():
+            rate = data.get("correction_rate", 0)
+            flag = " ⚠ high correction rate" if rate > 0.3 else ""
+            print(f"  {rule}: {data['total']} moves, {rate:.0%} corrected{flag}")
+
+    elif args.apply:
+        result = mirror.import_edits()
+        if result.get("errors"):
+            for e in result["errors"]:
+                print(f"  ERROR: {e}")
+        else:
+            print(f"Applied: {result['updated']} updated, {result['deleted']} deleted.")
+
+    elif args.export:
+        mirror.export()
+        print(f"Exported to data/learned-rules.yaml")
+
+    elif args.status:
+        patterns = store.all_patterns()
+        senders = store.all_senders()
+        labels = store.all_labels()
+        print(f"\nLearned rules: {len(patterns)} patterns, {len(senders)} senders, {len(labels)} labels")
+        print("\nTop patterns by hit count:")
+        for p in patterns[:5]:
+            print(f"  {p['signal_type']:20} {p['signal_value']:30} certainty={p['certainty']}  hits={p['hit_count']}  corrections={p['correction_count']}")
+
+
+def cmd_correct(settings: Settings, args) -> None:
+    from src.learning.store import LearningStore
+    from src.learning.mirror import LearningMirror
+    from src.queue.manager import QueueManager
+
+    queue = QueueManager(settings.db_path)
+    store = LearningStore(settings.db_path)
+    mirror = LearningMirror(store, "data/learned-rules.yaml")
+
+    # Parse dest "Product/subfolder"
+    parts = args.dest.split("/", 1)
+    if len(parts) != 2:
+        print("ERROR: --dest must be 'Product/subfolder', e.g. 'Apex/_Docs/Quotes'")
+        return
+
+    corrected_product, corrected_subfolder = parts[0], parts[1]
+
+    # Look up original item
+    items = queue.list_pending(limit=500) + queue.list_approved()
+    item = next((i for i in items if i["id"] == args.queue_id), None)
+    if not item:
+        print(f"ERROR: Queue item {args.queue_id} not found.")
+        return
+
+    store.record_correction(
+        queue_item_id=args.queue_id,
+        original_product=item["product"],
+        original_subfolder=item["subfolder"],
+        corrected_product=corrected_product,
+        corrected_subfolder=corrected_subfolder,
+    )
+    mirror.export()
+    print(f"Correction recorded: {item['product']}/{item['subfolder']} → {args.dest}")
+```
+
+Wire into `main()`:
+```python
+elif args.command == "learn":
+    cmd_learn(settings, args)
+elif args.command == "correct":
+    cmd_correct(settings, args)
+```
+
+- [ ] **Step 2: Run full test suite**
+
+```bash
+uv run pytest tests/ -x -v
+```
+
+Expected: all tests pass.
+
+- [ ] **Step 3: Smoke test new commands**
+
+```bash
+uv run python agent.py learn --status
+uv run python agent.py learn --export
+```
+
+Expected: status prints zeros (no data yet), export creates `data/learned-rules.yaml`.
+
+- [ ] **Step 4: Commit**
+
+```bash
+git add agent.py
+git commit -m "feat: wire learning core into CLI — learn/correct commands"
+```
+
+---
+
+### Task 18: Final verification + tag
+
+- [ ] **Step 1: Full test suite**
+
+```bash
+uv run pytest tests/ -v --tb=short
+```
+
+Expected: all tests pass (test_config, test_queue, test_classifier, test_executor, test_auditor, test_learning).
+
+- [ ] **Step 2: Type check + lint**
+
+```bash
+uv run mypy src/ agent.py --ignore-missing-imports
+uv run ruff check src/ agent.py
+```
+
+Expected: no errors.
+
+- [ ] **Step 3: Tag v1.1.0**
+
+```bash
+git tag v1.1.0 -m "v1.1: learning core — certainty 1-5, Gmail signals, YAML mirror"
 ```
