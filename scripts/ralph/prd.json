@@ -1,0 +1,104 @@
+{
+  "project": "file-management-agent",
+  "version": "1.0.0",
+  "user_stories": [
+    {
+      "id": "US-001",
+      "title": "Watch Downloads folder",
+      "as_a": "user",
+      "i_want": "the agent to detect new files in my Downloads folder",
+      "so_that": "they are automatically classified and queued for review",
+      "acceptance_criteria": [
+        "New files trigger on_created event",
+        "Classified files appear in pending queue",
+        "Temp files (.tmp, .crdownload) are ignored"
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "Classify files by product and type",
+      "as_a": "user",
+      "i_want": "files to be matched to the correct product and subfolder",
+      "so_that": "I know exactly where each file should go",
+      "acceptance_criteria": [
+        "Product name/alias/SKU matched from filename",
+        "Keyword rules take priority over extension rules",
+        "Multi-product matches flagged as LOW confidence"
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "Batch-approve pending moves",
+      "as_a": "user",
+      "i_want": "to review and approve pending moves in batches",
+      "so_that": "I can process 10-50 files in seconds",
+      "acceptance_criteria": [
+        "a = approve all, a10 = approve next 10",
+        "s = skip, s3 = skip next 3",
+        "LOW confidence items require individual review"
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "Move files to correct Dropbox folder",
+      "as_a": "user",
+      "i_want": "approved files to be moved to the correct product subfolder",
+      "so_that": "the Dropbox product line stays organized",
+      "acceptance_criteria": [
+        "Destination directory created if missing",
+        "Move log entry written to moves.jsonl",
+        "Failed moves logged, never crash the batch"
+      ]
+    },
+    {
+      "id": "US-005",
+      "title": "Dry-run mode",
+      "as_a": "user",
+      "i_want": "to preview what would happen without actually moving files",
+      "so_that": "I can verify the agent's behavior safely",
+      "acceptance_criteria": [
+        "--dry-run flag prevents any file operations",
+        "Proposed moves still displayed",
+        "No log entries written in dry-run"
+      ]
+    },
+    {
+      "id": "US-006",
+      "title": "Audit folder structure",
+      "as_a": "user",
+      "i_want": "to see which products are missing required subfolders",
+      "so_that": "I can maintain a consistent folder structure",
+      "acceptance_criteria": [
+        "All active products checked against their template",
+        "Missing folders listed per product",
+        "Markdown report written to reports/",
+        "Archive products skipped"
+      ]
+    },
+    {
+      "id": "US-007",
+      "title": "Sync Gmail attachments",
+      "as_a": "user",
+      "i_want": "to import product-related email attachments into the queue",
+      "so_that": "files from suppliers are organized automatically",
+      "acceptance_criteria": [
+        "Gmail OAuth2 token cached and refreshed automatically",
+        "Attachments downloaded to staging/ before classification",
+        "No duplicate processing of the same message",
+        "4-tier query strategy used"
+      ]
+    },
+    {
+      "id": "US-008",
+      "title": "Single human-editable config",
+      "as_a": "user",
+      "i_want": "to add products and rules by editing one YAML file",
+      "so_that": "I don't need to understand the code to maintain the agent",
+      "acceptance_criteria": [
+        "config/filing-rules.yaml is the only file to edit",
+        "Comments explain every section",
+        "Validation tests catch YAML syntax errors"
+      ]
+    }
+  ]
+}
