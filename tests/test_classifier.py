@@ -1,0 +1,71 @@
+import pytest
+from pathlib import Path
+from src.classifier.matcher import Matcher
+
+
+@pytest.fixture
+def matcher():
+    # Paths resolved from repo root — always run pytest with `uv run pytest` from repo root
+    repo_root = Path(__file__).parents[1]
+    return Matcher(
+        rules_path=str(repo_root / "config" / "filing-rules.yaml"),
+    )
+
+
+def test_cad_file_classified_correctly(matcher):
+    result = matcher.classify("/downloads/apex_bracket_v3.sldprt")
+    assert result.product == "Apex"
+    assert result.subfolder == "solid/_CAD dev"
+    assert result.confidence == "HIGH"
+
+
+def test_quote_pdf_classified(matcher):
+    result = matcher.classify("/downloads/2026-03-15_Hiba_APEX_quote.pdf")
+    assert result.product == "Apex"
+    assert result.subfolder == "_Docs/Quotes"
+    assert result.confidence == "HIGH"
+
+
+def test_render_image_classified(matcher):
+    result = matcher.classify("/downloads/swell_render_final.png")
+    assert result.product == "Swell"
+    assert result.subfolder == "Renderings/01-renders"
+
+
+def test_no_product_match_returns_unmatched(matcher):
+    result = matcher.classify("/downloads/random_unknown_file.pdf")
+    assert result.product is None
+    assert result.confidence == "LOW"
+
+
+def test_ambiguous_multiple_products_is_low_confidence(matcher):
+    # A file that matches both "cling" and "cling 2" aliases
+    result = matcher.classify("/downloads/cling_cling2_comparison.pdf")
+    assert result.confidence == "LOW"
+
+
+def test_ignored_file_returns_none(matcher):
+    result = matcher.classify("/downloads/document.tmp")
+    assert result is None
+
+
+def test_excel_file_to_docs(matcher):
+    # Test pure spreadsheet without BOM keyword
+    result = matcher.classify("/downloads/apex_inventory_final.xlsx")
+    assert result.product == "Apex"
+    assert result.subfolder == "_Docs"
+
+
+def test_bom_pdf_keyword_overrides_extension(matcher):
+    # Keyword 'bom' must take priority over bare extension rule → _Docs/BOM
+    result = matcher.classify("/downloads/apex_bom_v2.pdf")
+    assert result.product == "Apex"
+    assert result.subfolder == "_Docs/BOM"
+    assert result.confidence == "HIGH"
+
+
+def test_dest_path_always_none(matcher):
+    # dest_path is intentionally None from classifier — resolved by executor using product_line_path
+    result = matcher.classify("/downloads/apex_render_v3.png")
+    assert result is not None
+    assert result.dest_path is None
