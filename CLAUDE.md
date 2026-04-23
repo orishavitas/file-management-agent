@@ -8,9 +8,9 @@
 - Setup logging via `from src.log_setup import setup_logging` (NOT `src.logging` — avoids stdlib shadow).
 
 ## Running
-- Package manager: uv. Always `uv run pytest`, `uv run python agent.py`, etc.
-- Run tests: `uv run pytest tests/ -x -v`
-- Type check: `uv run mypy src/ agent.py`
+- Package manager: uv. Use `uv run ...` from terminal; in Bash tool `uv` may not be on PATH — use `python -m pytest` directly.
+- Run tests: `uv run pytest tests/ -x -v` (or `python -m pytest tests/ -x -v`)
+- Type check: `uv run mypy src/ agent.py --ignore-missing-imports`
 - Lint: `uv run ruff check src/ agent.py`
 
 ## Quality gates (must pass before committing)
@@ -26,3 +26,9 @@
 - All paths from Settings (src/config.py), not hardcoded.
 - Dropbox product line: AGENT_PRODUCT_LINE_PATH env var.
 - Downloads inbox: AGENT_DOWNLOADS_PATH env var.
+
+## Known quirks
+- `tests/conftest.py` is required — without it `src` is not on sys.path and all tests fail with ModuleNotFoundError.
+- Classifier `Matcher` takes single `rules_path` arg pointing to `config/filing-rules.yaml` (not separate products/rules files).
+- Learning store uses `data/learning.db` (separate from `data/queue.db`). Derived via `db_path.replace("queue.db", "learning.db")`.
+- `src/log_setup.py` not `src/logging.py` — avoids shadowing Python stdlib `logging` module.
