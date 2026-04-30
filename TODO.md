@@ -1,10 +1,20 @@
 # TODO
 
 ## Active
+
+### Sprint 2 — SOP Enforcement (Codex)
+- [ ] S2-T1: Create `config/structure-sop.yaml` from Opus SOP appendix
+- [ ] S2-T2: `src/auditor/sop_validator.py` + `audit --sop` flag + tests (needs T1)
+- [ ] S2-T3: Fix product name mismatches in `filing-rules.yaml` (10 port, Charge station, Table Stand)
+- [ ] S2-T4: Routing rewrite — land files at `<Product>/_common/_inbox/` by default (needs T3)
+- [ ] S2-T5: `scripts/typo_sweep.py` — dry-run only, no live Dropbox writes without approval
+- [ ] S2-T6: `src/reporter/monday_reporter.py` + `audit --sop --post-monday` flag
+
+### Backlog
+- [ ] Gmail OAuth setup (S2-T1 from work plan) — requires browser flow from Shepard-Commander
 - [ ] If auto-approve or stored review tiers are added later, introduce a real queue `certainty` column and score items at enqueue time.
 - [ ] Sprint 1 — S1-T3: Smoke-test `python agent.py audit` against real product line folder.
 - [ ] Sprint 1 — S1-T4: Smoke-test `--dry-run` flag across all commands.
-- [ ] Sprint 1 — S1-T5: Fix any classification errors found in real runs.
 
 ## Done
 - [x] Preserve `source_rule` in move execution logs so learning extraction can attribute successful moves correctly.

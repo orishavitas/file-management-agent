@@ -1,0 +1,2794 @@
+# Product Line Structure
+
+**Source:** C:/Users/OriShavit/Dropbox/Product Team/product line_23.10.19
+**Parsed:** 2026-04-30
+**Total top-level entries:** 35 (product folders, shared resource folders, loose files/archives at root)
+
+## Notes on Observed Patterns
+
+### Standard product folder structure
+Most named product folders follow a consistent 7-subfolder layout:
+- Production — Specs, Box info, supplier drop folders (e.g. "01- from Glenn 190121"), REV folders
+- Renderings — "01" or "01-renders", "Grafics for renders", "Key Files"
+- solid — "_CAD dev", "_Electronics", "_Support Models"
+- _Assets — "Brief _PRD", "Mail", "Research", "Tech info"
+- _Docs — "BOM", "pricing for vendor", "Quotes"
+- _Pics n Movies — "01"
+- _Press — "Instructions", "logo + graphics", "presentations", "product page"
+
+### SKU folder naming pattern
+Many product folders include a SKU code in parentheses. Pattern: [size][product-line][variant][color-suffix]
+
+Examples:
+- "Apex iPad pro 11 - M4 2024 (11PAPX4B)" — 11in, iPad Pro Apex, M4 chip, Black
+- "Apex galaxy tab A9 2023 (87GAPX9B)"
+- "Adhesive Base 6inch (TCDP6AB)"
+- "Dual Vesa Bracket (DUBR01B)"
+- "Battery Pack 10,000 mAh (PBLIP10KW)"
+- "iMac Lock - Security iMac Cable Lock (IMAC27RAMLCK)"
+- "Anchor point (EK1-AU50G)"
+- "Cling Standard (UCLGVWMB_UCLGVWMW)"
+
+Apex production files folder (per-SKU): 109GAPX-B, 11PAPX4-C, 87GAPX9-C, 11GAPX9-B, 13PAPX4-C, etc.
+
+### Loose files and archives at root level
+- desktop.ini — Windows system file
+- LIFT.rar — archived product files
+- POWER ADD IN.rar — archived product files
+- ML CHINA BUSINESS TRIP SCHEDUEL_V4.xlsx — schedule spreadsheet
+
+---
+
+## Product Line Folders
+
+---
+### 10 port - 200 watt
+
+- **Production**
+  - Box info
+  - REV_A
+  - Specs
+  - product name_V 03_01.02.19(example)
+- **Renderings**
+  - 01-renders
+  - Grafics for renders
+  - Key Files
+- **_Assets**
+  - Brief _PRD
+  - Mail
+  - Research
+  - Tech info
+- **_Docs**
+  - BOM
+  - Quotes
+  - pricing for vendor
+- **_Pics n Movies**
+  - 01
+- **_Press**
+  - Instructions
+  - logo + graphics
+  - presentations
+  - product page
+- **solid**
+  - _CAD dev
+  - _Electronics
+  - _Support Models
+
+---
+### Apex
+
+3 loose file(s) at root
+
+- **01Apex ipad pro 11 TEMP-not to use**
+  - Key Files
+  - Press
+  - Renders
+  - Solid
+- **2025-01-19 APEX-SWELL 5 projects, updated design for production**
+  - 2025-01-19 APEX Galaxy Tab A9 Plus, 11GAPX9-B
+  - 2025-01-19 APEX Galaxy Tab A9, 87GAPX9-C
+  - 2025-01-19 APEX iPad Pro 11, 11PAPX4-C
+  - 2025-01-19 APEX iPad Pro 13, 13PAPX4-C
+  - 2025-01-19 SWELL Galaxy tab A9+, 11GSWL9-B
+- **APEX Galaxy Tab S10 FE+ (131GAPX)**
+  - For Prototype
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Apex - ipad pro 13 TEMP-not to use**
+  - Press
+  - Renders
+  - Solid
+- **Apex Surface Pro 12, (590APX)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Apex cutsom - dell 7320**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Apex galaxy activ tab 5 2024 (80GAPXB)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Apex galaxy tab A9 2023 (87GAPX9B)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Apex galaxy tab A9 plus 2023 (11GAPX9B)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Apex iPad 10.9 10th gen 2023 (209IAPXB) (OLD) - Replaced with 209APX)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Apex iPad 10.9,11 - 10th, 11th gen (209APXBW)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Apex iPad Air 13 - M2 2024 (13APXB)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Apex iPad air 11 - M2 2024 (11APXB)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Apex iPad pro 11 - M4 2024 (11PAPX4B)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Apex iPad pro 13 - M4 2024 (13PAPX4B)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Apex samsung galaxy tab s8 & s9 ultra 2023 (146GUAPXB)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Apex samsung tab s9 fe 2023 (109GFAPXB)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Apex samsung tab s9 fe plus 2023 (124GAPXB)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Apex surface go 4 2023 (510APXB)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Apex surface pro 9 2023 (580APXB)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - _Project name_template
+  - solid
+- **QA Tools**
+  - Apex
+  - Space
+  - Swell
+- **_01 - common files**
+  - Protua quotes 2026
+  - front face protoype files
+- **_Development models**
+- **file naming system**
+- **foam bumper**
+- **making sense**
+- **pics and movies**
+  - 01 - portia samples review - 070425
+- **pres**
+- **production files for HIBA**
+  - 109GAPX-B
+  - 11APX-C
+  - 11GAPX9-B
+  - 11GSWL9-B
+  - 11PAPX4-C
+  - 124GAPX-B
+  - 13APX-C
+  - 13PAPX4-C
+  - 146GUAPX-D
+  - 209APX-A
+  - 209IAPX-B
+  - 209SWL-B
+  - 510APX-C
+  - 580APX-C
+  - 80GAPX-C
+  - 87GAPX9-C
+  - For production
+
+---
+### Charge station_LVSUN
+
+- **Production**
+  - Box info
+  - DXF
+  - New folder
+  - Specs
+  - product name_V 03_01.02.19(example)
+- **Renderings**
+  - 01-renders
+  - Grafics for renders
+  - Key Files
+- **_Assets**
+  - Brief _PRD
+  - Mail
+  - Research
+  - Tech info
+- **_Docs**
+  - BOM
+  - Quotes
+  - pricing for vendor
+- **_Pics n Movies**
+  - 01
+- **_Press**
+  - Instructions
+  - logo + graphics
+  - presentations
+  - product page
+- **solid**
+  - _CAD dev
+  - _Electronics
+  - _Support Models
+
+---
+### Cling
+
+- **100mm adjustment plate (UCLGVWMBW)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **ChargeBox Tablet Locker(CHRGBOX10B)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Cling Stand (UCLGSTDB)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Cling add on bracket (UCLGSBB)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+
+---
+### Cling 2
+
+- **Cling & Mast Bundle (333UCLB _333ULCW)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Cling Extreme (UCLXB_UCLXW)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Cling Standard (UCLGVWMB_UCLGVWMW)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Cling Tablet Tables**
+  - Old
+
+---
+### Edge Band
+
+3 loose file(s) at root
+
+- **Docs-sales**
+- **Edge Band Galaxy Tab A 10.1 (2019)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Edge Band Galaxy Tab A11+ - SM-X620**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Edge Band Galaxy Tab A9 - SM-X110, SM-X115 (2023)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Edge Band Galaxy Tab A9+ - SM-X210,215,216**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Edge Band Surface Pro 4**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Edge Band_Ipad 10.2**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Edge Band_Ipad Mini**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Edge Band_ipad 10th gen 10.9(2022)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Edge band -Galaxy Tab A7 (2020) Fits Galaxy tab A8 2022**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Edge band Ipad air gen-4**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Edge band_Ipad mini 6(BNDIPMN6 )(2021)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **the differnce betwen Tab A10.1 VS Ipad 10.2**
+
+---
+### Ledges
+
+5 loose file(s) at root
+
+- **Ledge MacBook Air 14” (84693)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Macbook Air 13.3 2021 ledge (MBALDG03)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Macbook Air 15 2023 ledge (MBALDG05)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Macbook Air M2 13.6 2022 ledge (MBALDG04)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Macbook pro 14 2021 ledge (MBPR14LDG01)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Macbook pro 16 2021 ledge (MBPR16LDG02 )**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **One Part Front (UNVMBPRLDG01)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **One Part MacBook Air's (13 Retina 2019, 2020)(MBALDG02)(EOL)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **One Part Side (MacBook Air) (MBALDG01)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **One Part Side (MacBook Pro Retina non TB) (MBPRLDG01)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Two Parts Side (Big) (MBPR16LDG01)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Two Parts Side (Small) (MBPRLDGTB01)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **surface go lock**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+
+---
+### Locks
+
+- **CL15 Coil Cable Lock**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **CL15 Lock**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Combo Lock**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Small lock**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **general info**
+
+---
+### MADA (temp)
+
+1 loose file(s) at root
+
+- **MDA**
+  - BORIS mfg files
+  - HIBA FINAL PRODUCTION
+  - alex yan
+  - components
+  - flex render
+  - for renders 220824
+  - graphics
+  - hiba SIMPLE PRODUCTION
+  - ilanit dock
+  - logo
+  - mda grip fix
+  - modular system
+  - pogo
+  - render
+  - sample production
+
+---
+### Mac mini
+
+- **Mac Mini (MMEN76)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Mac mini m4 2024 (MMEN24)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+
+---
+### Mac studio
+
+- **Mac studio - Ledge (MSLDG01)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Mac studio - stand (MSSTD01)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **mac studio -  mount (MSBKT01)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **rendering Glenn's Concept - 140425**
+- **rendering of all**
+
+---
+### POWER MOVE
+
+- **Accessories**
+  - PMVK01
+- **Lift**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - kEY FILES
+  - solid
+- **rugged case**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+
+---
+### Plus hub
+
+- **Production**
+  - 01_REV K_from Glenn
+  - Box info
+  - Specs
+- **Renderings**
+  - 01-Renders
+  - Grafics for renders
+  - Key Files
+  - New folder
+- **_Assets**
+  - Brief _PRD
+  - Mail
+  - Research
+  - Tech info
+- **_Docs**
+  - BOM
+  - Final hub - measurments
+  - Quotes
+  - pricing for vendor
+- **_Pics n Movies**
+  - 01 - from tooling
+  - 02- off tool sample with hub
+  - 03 - factory tooling review
+  - 04 - factory tooling -4th round
+- **_Press**
+  - Instructions
+  - logo + graphics
+  - presentations
+  - product page
+- **solid**
+  - _CAD dev
+  - _Electronics
+  - _Support Models
+
+---
+### Rise V Bracket
+
+- **Rise V Bracket iPad Pro (2nd, 12.9'') 2017 (CVPA104B)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Rise V Bracket ipad 9.7 2018 (CVPA102B)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+
+---
+### Stands
+
+4 loose file(s) at root
+
+- **202B**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **3-Dots**
+  - 3 Dot - iPad Air 11
+  - 3 Dot - iPad Air 13
+  - 3 Dot - iPad Pro 11
+  - 3 Dot - iPad Pro 13
+  - 3dots
+- **360 Stand (303B)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **AV capsul (341B)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Adjustable (147BW)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Bow - wall mount tilt(505B)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **BrandMe (140B)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **BrandMe V2 (140B)**
+  - Brandme
+  - accessories
+- **Core (111B)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Fixed 45Deg stand (101B)(EOL)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Flex counter top (159B)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Floor stand_low cost**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Free standing Base**
+- **Glidetab(﻿GLDTAB)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Kickstand**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **M5000**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Magnetic stand**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Magnetic wall-mount-bracket (201)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Mast Stand (333B)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Reach arm**
+  - 100 mm Reach Arm Counter Weight
+  - Medical Grade Extra Long Articulating Monitor Arm - Reach (1050MAAW)
+  - Reach Arm Single (table)
+  - Reach Arm Single Wall Mount Bracket
+- **Rear Bracket Folding Stand Adaptor**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Rise (TCDP0) Updated 13.11.19**
+  - Rise 10 (TCDP04)
+  - Rise 20 (TCDP01)
+  - Rise 40 (TCDP02)
+  - Rise 60 (TCDP03)
+  - Rise Cling 20 (UCLGSTD01BW)
+- **Rise 2.0**
+  - Rise 10 TCDP04
+  - Rise 20 TCDP01
+- **Rise Freedom**
+  - Accessories
+  - Rise Freedom Extend _V 1.0 (EOL)
+  - Rise Freedom Extend _V 2.0 (MCRSTDEXB-V1) (old)
+  - Rise freedom- Rolling floor stand (MCRSTDB)
+  - Rolling Shelf
+  - rise freedom extended - (MCRSTDEXW)
+- **Rugged Tablet Holder**
+  - Rugged Case Holder Adhesive Base
+  - Rugged Case Holder stand
+  - Rugged Case holder Extension Arm
+- **SWIFT (150BW)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Secure Mounting Plate( IT mount)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Slide & Dock**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Stability base**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Swift Adjustable**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Swing arm 100 mm (827B)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Swing arm 100mm (827W)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Swing arm 2.0**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Swivel plate**
+  - Swivel plate mini
+  - swivel plate M (NSWBMID)
+- **Tabit counter stand**
+  - Tabit counter stand
+- **Tablet Rail Mount (TMR01)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Universal Tablet Holder**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **VESA Swivel Plate Mount**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Voyce stand**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Wall Mount Bracket (ENWMBW)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **_Project Name (example)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **printer kiosk (PK01)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **re adjustable**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+
+---
+### Swell
+
+2 loose file(s) at root
+
+- **01 - common files**
+- **Cable holder add-on**
+  - qoute
+- **Swell_7320SWLW (CUSTOM)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Swell_Galaxy tab A9 + (2024)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Swell_iPad 10.9 10th gen (2023)**
+  - Swell ipad 10.9 10th gen (old)
+  - swell_ipad 10.9 10th gen (new)
+- **Swell_iPad 12.9 (2023)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Swell_samsung tab S8 ultra (2023)(custom)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Swell_surface go (2023)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **‏‏Swell_surface pro 8+9(2023)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+
+---
+### Tabit
+
+5 loose file(s) at root
+
+- **A77-PAX_Hard Case**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Logo**
+- **OTC**
+  - CAD
+  - presentations
+  - renderings
+  - solid
+- **PAX-A30 on Rise Cling**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Strap**
+  - 1st production
+- **TABIT cable**
+- **TABIT files for Veronica**
+  - TABIT-20250127T073436Z-001
+- **Tabit (from Tomer)**
+  - KeyShot
+  - LOGO
+  - Power Point
+  - assembly instructions
+  - pics
+  - renders
+  - solid
+- **Tabit 4.0**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Tabit 4.0-EU(NO EMV)(EOL)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Tabit EU - mini 5 - tpu update**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Tabit EU_mini 6**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Tabit US - mini 5 - tpu update**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Tabit US mini 6**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Tabit US mini 6 - magtec**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Tabit-back plate**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **wetransfer_tabit-eu-us-mini-5-tpu-covers_2025-04-02_0923**
+
+---
+### Table Stand IPAD Mini and Idynamo
+
+- **Production**
+  - Table Stand IPAD Mini and Idynamo
+- **Renderings**
+  - 01-description
+  - Grafics for renders
+  - Key File
+  - Renders
+- **_Assets**
+  - Brief _PRD
+  - Logo
+  - Mail
+  - Research
+  - Tech info
+- **_Docs**
+  - BOM
+  - Quotes
+  - pricing for vendor
+- **_Pics n Movies**
+  - 01
+- **_Press**
+  - Design Review
+  - Instructions
+  - logo + graphics
+  - presentations
+  - product page
+- **solid**
+  - _CAD dev
+  - _Electronics
+  - _Support Models
+
+---
+### Universal EMV bracket
+
+1 loose file(s) at root
+
+- **Production**
+  - Box info
+  - Specs
+  - product name_V 03_01.02.19(example)
+- **Renderings**
+  - 01-renders
+  - Grafics for renders
+  - Key Files
+- **_Assets**
+  - Brief _PRD
+  - Mail
+  - Research
+  - Tech info
+- **_Docs**
+  - BOM
+  - Quotes
+  - pricing for vendor
+- **_Pics n Movies**
+  - 01
+- **_Press**
+  - Instructions
+  - logo + graphics
+  - presentations
+  - product page
+- **solid**
+  - _CAD dev
+  - _Electronics
+  - _Support Models
+
+---
+### Verifone
+
+3 loose file(s) at root
+
+- **Devices**
+  - CM5
+  - MX915-925
+  - ORICO_Chargers
+  - Original Cable_Des by Alex
+  - P400
+  - SA - X990
+  - T650M
+  - T650M-from verifone
+  - V200T Skin
+  - VX805
+  - e235
+  - e280s_Outer
+  - e285
+  - e355
+- **Multicharger-mix from Alex**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Verifon Carbon 10 Tilt stand**
+  - concepts qoute
+  - press
+- **Verifone - CM5_Cradle**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Verifone - e280s iPad Air - Stand**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Verifone -not production(concepts)**
+  - Verifone +slide & dock
+- **Verifone 02.04.19**
+  - Verifone-E285
+  - Verifone-M400_P400+pen_mx915_mx925
+  - Verifone-P400 SOLO
+  - Verifone-swing arm + p400
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - renders-files
+- **Verifone_CM5_Case**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Verifone_Hand Grip Mini Fast release**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Verifone_Multi Charger_ORICO Version_CM5HC**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Verifone_Multi Charger_ORICO Version_T650m_HC**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Verifone_P400 on Rise_New Consept**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Verifone_T650M_Case**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Verifone_T650P_plate**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **self positioning_compliance documents**
+- **swing + Slide & Dock( 827BSLDK)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **swing arm with the p400 plate(verifone)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **t650,p400,victa stand+plate+sitcky hives**
+- **verifone P400 magnetic stand**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **verifone stand 10.05.18**
+  - 805
+  - 820
+  - 925
+  - Flex + 820
+  - all plates
+  - device position list
+  - devices
+  - e355
+  - glenn render
+  - logo
+  - luxe 8500i
+  - new renders
+  - press
+  - screws
+  - stand -(sketch)
+
+---
+### keyboard tray
+
+- **surface tray-keyboard tray(EOL)**
+  - Production
+  - _Docs
+  - _Pics n Movies
+  - _Press
+
+---
+
+## Shared / Support Folders
+
+---
+### Accessories
+
+- **180 Degree Lightning Adapter**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Additional Singel Vesa Bracket (TCDP1AO)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Adhesive Base 6inch (TCDP6AB)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Anchor point (EK1-AU50G)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Apple Monitor**
+  - I mac 24
+- **Battery Pack 10,000 mAh (PBLIP10KW)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Battery Pack 20,000 mAh (PBLIP20KW)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Cables**
+  - Lightning (right angle) to USB A
+  - Magnetic Cable_for Multi Charger-Design by Alex
+  - Magnetic cable_USB C (MADA)(1MBLMCHC)
+  - USB C (90 degree) to USB A,C - thin cable
+  - USB C (right Angle) to USB A
+  - USB C (right Angle) to USB C
+  - USB C to 90 Degree Lightening Cable
+- **Dual Vesa Bracket (DUBR01B)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Free standing base for rise stand 8 (TCDP8FB)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Hardware kit**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **KEYS**
+- **Keyboard**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Monitor 27 inch**
+  - monitor-philips-27-272v8-1.snapshot.2 (1)
+- **Monitor 32 inch**
+- **ORICO**
+- **Plus Plug Security Box & Green Dot Coiled Cable**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Ports**
+  - HDMI
+  - USB A
+  - USB C
+- **Printers**
+  - Priner zebra
+  - QL820
+- **Removal Tool Square Bond On Plates(RTM01)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Sanitizer bottle**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Screws**
+- **Star Micronics - Mc-3 CAD**
+- **Sticker Plate Removal Tool -**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Sticky hive system (VMPK01)**
+  - Removal tool-sticky hives(RTM01)
+- **Swivel (SWBB)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **TV Screen**
+- **Tempered Glass**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Universal Cling add-on bracket**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **VESA 200 Adaptor**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **VMPK01**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **ZEBRA-ZC10L**
+- **iMac Lock - Security iMac Cable Lock (IMAC27RAMLCK)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **plugs**
+  - UK plug
+  - us plug
+- **sockets and plugs**
+  - C13 Plug
+  - US
+
+---
+### Solution overview renders
+
+- **Production**
+  - Box info
+  - Specs
+  - product name_V 03_01.02.19(example)
+- **Renders**
+  - Renderings
+- **Solid accessories**
+- **_Assets**
+  - Brief _PRD
+  - CV
+  - Mail
+  - Research
+  - Tech info
+- **_Docs**
+  - BOM
+  - Quotes
+  - pricing for vendor
+- **_Pics n Movies**
+  - 01
+- **_Press**
+  - Instructions
+  - logo + graphics
+  - presentations
+  - product page
+- **solid**
+  - _CAD dev
+  - _Electronics
+  - _Support Models
+
+---
+### Tablets
+
+6 loose file(s) at root
+
+- **32  inch monitor**
+- **4668864.637aaf6c937b8**
+  - Textures
+- **Apple TV 4k 3rd GEN (ATVEN43)**
+- **Apple TV 4th + 5th GEN (ATVEN35)**
+- **Asus Vivo Book S**
+- **Dell XPS 13**
+- **ELO Monitor (not Official)**
+- **Galaxy Tab S10 FE plus (not official)**
+- **Galaxy tab A7**
+- **Galaxy tab A7 Lite**
+- **Galaxy tab A8 (Not official)**
+- **Galaxy tab A9**
+- **Ipad Air 11**
+- **Ipad mini 6 -2021 (from 3tops)**
+- **MacBook Air M2 2022**
+  - Apple_MacBook_Air_M2_2022_Midnight_stl (1)
+  - Apple_MacBook_Air_M2_2022_Midnight_textures (1)
+- **MacBook Pro 14 2021 (not official)**
+- **MacBook Pro 16 2021**
+  - Apple_MacBook_Pro_2021_16_inch_Silver_bip
+- **Macbook air 13**
+- **Monitor 27 inch**
+- **Monitor 32 inch**
+- **New folder**
+- **Samsung Galaxy Tab A 8.4 (not original)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Samsung Galaxy Tab A9 (not official)**
+- **Samsung Galaxy Tab A9 plus (not official)**
+- **Samsung Galaxy Tab Active 5 (non accurate)**
+- **Samsung Galaxy s20**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Samsung Galaxy tab s9 (2023)**
+- **Samsung galaxy TAB PRO_SM-454**
+- **Samsung galaxy tab s9+ (2023)**
+- **Samsung galaxy tab s9fe (not official)**
+- **Surface Pro 8**
+- **Surface go**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Surface pro 7**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Surface pro 9**
+- **TABLET MASTER FILE**
+- **TV Screen**
+- **Verifone CM5**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **dell U2412 24 monitor**
+- **iPad Mini 8.3(6) from glenn**
+- **iPad air 5th gen - fits ipad 10 th gen**
+- **iPad pro 11 inch 5th gen**
+  - old
+- **iPhone 13 pro**
+- **ipad 10.2**
+- **ipad 10th gen - 10.9**
+- **ipad 12.9 pro 2020**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **ipad air  4th gen**
+- **ipad mini 5**
+- **ipad pro 11 not official**
+- **ipad pro 13 not official**
+- **iphone 12**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **iphone 12 pro**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **mac studio 2022**
+- **surface pro 12 - Not official**
+
+---
+### _Competetores_reserch
+
+- **Heckler**
+- **Medical Reserch**
+- **arkon**
+- **bouncepad**
+- **heckler windfall**
+- **joy factory**
+- **kensington**
+- **more**
+- **studio_proper**
+
+---
+### _Docs & Tamplates
+
+2 loose file(s) at root
+
+- **ADS**
+- **Alex- מיקום פרוייקטים**
+- **BOM**
+- **Blocks**
+- **Brand Guide Lines**
+- **Instruction**
+  - OLD
+- **Introduction email**
+- **KEYSHOT**
+  - accessories
+  - enviroments
+  - materials
+- **LOGO**
+  - Apple TV
+  - HUB
+  - NFC
+  - Shopify
+  - Tabit
+  - Verifone
+  - compulocks
+  - costco
+  - decathlon
+  - general logo
+  - maclocks
+- **NDA**
+- **PRD**
+- **QA**
+- **SOP**
+- **Spec**
+  - OLD
+- **Stand  Max Load and Max Screen**
+- **UsbMeter_V0_0_7**
+  - Test Alex iPad Case 13 Pro
+  - audio
+  - bearer
+  - iconengines
+  - imageformats
+  - mediaservice
+  - platforms
+  - playlistformats
+  - printsupport
+  - styles
+  - translations
+- **WAREHOUSE-US**
+  - 2022 CA WAREHOUSE-20220213T134024Z-001
+  - 2022 CA WAREHOUSE-20220213T134024Z-002
+- **grafics**
+  - Ai kits
+  - Clock
+  - Screens
+  - arrow
+  - finger block
+  - screw
+- **presentaion**
+  - 2023
+  - 2024
+  - gereal presentatatios
+  - old
+- **quote**
+- **recommendation letter**
+- **screens**
+  - Galaxy Tab A
+  - Galaxy Tab A8
+  - Galaxy Tab S8 Ultra
+  - Galaxy Tab S9 ultra
+  - Galaxy tab A11 plus
+  - Galaxy tab A7 Lite (2021)
+  - Galaxy tab A9 (2024)
+  - Galaxy tab A9+ (2024)
+  - Galaxy tab S10 FE Plus
+  - Galaxy tab S6 Lite
+  - Galaxy tab S9FE
+  - Galaxy tab S9FE plus
+  - Galaxy tab a7(2020)
+  - Galaxy tab active 5
+  - Generic Laptop
+  - Generic Monitor
+  - Generic Tablet
+  - MacBook Pro 14 2022
+  - MacBook pro 16 2022
+  - Macbook Air 13
+  - Macbook air m2 13.6 (2022)
+  - New folder
+  - New folder (2)
+  - Samsung E Paper
+  - Surface Go
+  - Surface pro 12
+  - Surface pro 7
+  - Surface pro 8
+  - Verifone CM5
+  - Verifone P400
+  - iPad Air 11 2024
+  - iPad pro 11 2020
+  - ipad air gen 4 (2020)
+  - ipad mini
+  - ipad mini 8.3 6th gen (2021)
+  - ipad pro 11 2024
+  - surface pro 9
+  - zoom
+- **solidworks**
+  - Drawing templates
+  - hardware
+  - scenes
+  - sketch blocks
+- **חפיפה**
+- **תיקי עבודות 10.01.22**
+- **תיקי עבודות 16.06.22**
+  - גלעד ורמן תיק עבודות
+
+---
+### _Drawings
+
+- **Accessories**
+  - Cables
+  - Removal Tool Square Bond On Plates
+- **Adaptor Plate- 75mm-100mm**
+  - REV A
+  - REV B
+- **Adhesive security plate (CL15UTL)**
+  - REV A
+  - Specs
+- **Apple TV**
+  - Apple TV 4th + 5th GEN (ATVEN35)
+- **Apple pancil security plate - PL01AP**
+  - REV A
+  - REV B
+  - REV C
+- **Apple pencil security cable - CL01AP**
+  - REV A
+  - REV B
+- **Axis**
+  - Axis Galaxy Tab A 10.1-2019 (910AXSB)
+  - Axis Surface Go
+  - Axis ipad 10.2 (102AXSB)
+  - Axis ipad mini
+- **Brandme printer shelf (BMTRAY)**
+- **Cartipad (UNO-US)**
+  - Specs
+- **ChargeBox Tablet Locker(CHRGBOX10B)**
+  - REV B
+  - Specs
+- **Cling**
+  - 100mm adjustment plate (UCLGVWMBW)
+  - Cling Stand (UCLGSTDB)
+  - Cling add on bracket (UCLGSBB)
+- **EMV Adaptor**
+  - Side bracket secure EMV
+- **Edge Band**
+  - Edge Band Galaxy Tab A 10.1 (2019)
+  - Edge Band Surface Pro 4
+  - Edge Band_Ipad Mini
+  - Edge Band_ipad 10th gen 10.9(2022)
+  - Edge band -Galaxy Tab A7 (2020) Fits Galaxy tab A8 2022
+  - Edge band Ipad air gen-4
+  - Edge band_Ipad mini 6(BNDIPMN6 )(2021)
+- **Grip and dock**
+  - Free Standing base for Grip and Dock (TCDP6RF)
+  - Grip and Dock Charging
+  - Grip and Dock Tiltting
+  - Grip and Dock fixed
+  - Hand Grip
+  - Hand Grip without lock slot
+- **Hover Tab (HOVERTAB)**
+  - Specs
+- **Keyboard tray**
+  - surface tray-keyboard tray(EOL)
+  - wall tray-keyboard tray(universal)
+- **Ledges**
+  - Ledge MacBook Air 14” (84693)
+  - Macbook Air 13.3 2021 ledge (MBALDG03)
+  - Macbook Air 15 2023 ledge
+  - Macbook Air M2 13.6 2022 ledge (MBALDG04)
+  - Macbook Neo
+  - Macbook pro 14 2021 ledge (MBPR14LDG01)
+  - Macbook pro 16 2021 ledge (MBPR16LDG02 )
+  - One Part Front (UNVMBPRLDG01)
+  - One Part MacBook Air's (13 Retina 2019, 2020)(MBALDG02)(EOL)
+  - One Part Side (MacBook Air) (MBALDG01)
+  - One Part Side (MacBook Pro Retina non TB) (MBPRLDG01)
+  - Two Parts Side (Big) (MBPR16LDG01)
+  - Two Parts Side (Small) (MBPRLDGTB01)
+  - surface go lock
+- **Mac Mini (MMEN76)**
+  - REV A
+  - REV B
+  - Specs
+- **Mac studio**
+  - Mac studio - Ledge (MSLDG01)
+  - Mac studio - stand (MSSTD01)
+  - mac studio -  mount (MSBKT01)
+- **NUC TV Brackets**
+  - NUC 03
+  - NUC 04
+- **Plus hub**
+  - REV K
+  - Spec
+- **PowerMove**
+  - 84639
+  - 84640
+- **Rise Freedom**
+  - Accessories
+  - Rise Freedom Extend _V 2.0 (MCRSTDEXB)
+  - Rise freedom- Rolling floor stand (MCRSTDB)
+  - Rolling Shelf
+- **Rise V Bracket**
+  - Rise V Bracket iPad Pro (2nd, 12.9'') 2017 (CVPA104B)
+  - Rise V Bracket ipad 9.7 2018 (CVPA102B)
+- **Stands**
+  - 202B
+  - 360 Stand (303B)
+  - AV capsul (341B)
+  - Adjustable (147BW)
+  - BrandMe (140B)
+  - Core (111B)
+  - Flex counter top (159B)
+  - Floor stand_low cost
+  - IT mount
+  - Kickstand
+  - M5000
+  - Magnetix
+  - Magnetix Wall Mount
+  - Reach arm
+  - Rear Bracket Folding Stand Adaptor
+  - Rise (TCDP0)
+  - Rugged Tablet Holder
+  - Slide & Dock
+  - Swing arm 100 mm (827B)
+  - Swivel plate
+  - Tabit Counter Stand
+  - Tablet Rail Mount (TMR01)
+  - Universal Tablet Holder
+  - VESA Swivel Plate Mount
+  - Wall Mount Bracket (ENWMBW)
+- **Swell**
+  - Cable holder add-on
+  - Swell_7320SWLW (CUSTOM)
+  - Swell_iPad 10.9 10th gen (2023)
+  - Swell_iPad 12.9 (2023)
+  - Swell_samsung tab S8 ultra (2023)(custom)
+  - Swell_surface go (2023)
+  - ‏‏Swell_surface pro 8+9(2023)
+- **Tabit**
+  - A77-PAX_Hard Case
+  - Logo
+  - PAX-A30 on Rise Cling
+  - Strap
+  - Tabit EU_mini 6
+  - Tabit-back plate
+- **Table Stand IPAD Mini and Idynamo**
+- **Verifone**
+  - Verifone - CM5_Cradle
+  - Verifone - e280s iPad Air - Stand
+  - Verifone_CM5_Case
+  - Verifone_Hand Grip Mini Fast release
+  - Verifone_Multi Charger_ORICO Version_CM5HC
+  - Verifone_Multi Charger_ORICO Version_T650m_HC
+  - Verifone_T650M_Case
+  - swing + Slide & Dock( 827BSLDK)
+  - swing arm with the p400 plate(verifone)
+  - verifone P400 magnetic stand
+- **Wolf**
+  - Wolf - Nollie
+  - Wolf - Paw kickstand
+  - Wolf - Universal kickstand
+- **secured power strip - SPWSB**
+  - EU-sample
+  - Logo Info
+  - SPSWB-EU REV D
+  - SPSWB_REV E
+  - SPWSB-EU_REV F
+  - SPWSB-EU_REV-A
+  - SPWSB_90250-REV E
+  - SPWSB_REV-A
+  - SPWSB_REV-B
+  - Specs
+- **space**
+  - Space Samsung Galaxy Tab A 10.1 2016-2018 (910AGEB)
+  - Space Samsung Galaxy Tab A 10.5 2018 (105AGEB)(EOL)
+  - Space Samsung Galaxy Tab A 8 2019 (1980GASB)
+  - Space Samsung Galaxy Tab A 8.4 2020 (2084GASB)(EOL)
+  - Space Samsung Galaxy Tab A7 10.4 2020 (104GA7SB)
+  - Space Samsung Galaxy Tab A7 Lite 8.4 2021(870GA7SB)
+  - Space Samsung Galaxy Tab A8 2022(105GA8SB)
+  - Space Samsung Galaxy Tab E 8.0 2015 (680EGEB)
+  - Space Samsung Galaxy Tab E 9.6 2015 (696EGEB)
+  - Space Samsung Galaxy Tab S4 10.5 2018 (105SGEB)
+  - Space Samsung Galaxy Tab S5e 10.5 2019 (725GSESWB)
+  - Space Samsung Galaxy Tab S6 lite (104GS6LSB)
+  - Space Samsung Galaxy TabPro S 12.1 2016 (912SGEBW)
+  - Space Surface Go 2018 (510GOSB)
+  - Space Surface Pro 7 2019 (540GEBW similar to 912SGEBW)
+  - Space Surface pro 8 & 9 2021 (580SPSB)
+  - Space galaxy tab active pro 10.1 2019 (2101GASB) (same as ipad 10.2)
+  - Space ipad 10.9 10th gen 2022 (209IPDSBW)
+  - Space ipad mini 7.9 2019 (235SMENBW)
+  - Space ipad pro 12.9 2018 (299PSENB)
+  - Space_ iPad Mini 8.3_Custom for Alaska Airlines 2023 (830IMPSB)
+  - space iPad Mini 8.3(6) 2021 (830IPMSB)
+  - space ipad 9.7 (Hiba) 2019 (224SENBW)
+  - space ipad pro11 2020 ( 211SENW ) fits  ipad air 10.9 2020 (109IPDSBW)
+
+---
+### _Instruction Manuals
+
+2 loose file(s) at root
+
+- **303 add on swivel plate**
+- **333**
+  - 02
+  - 03
+- **360 Stand**
+- **AV Capsule**
+  - 01
+  - 02- update
+- **Additional vesa Bracket**
+- **Adjustable**
+- **Apex**
+- **Apple Pen**
+- **Apple TV**
+  - 01
+  - 02 ATVEN43  ATVEN43KL  ATVEN43CL ATVEN35  ATVEN35KL  ATVEN35CL
+- **Axis**
+  - 01
+  - 02- update
+  - 03
+- **Battery Pack 20000 mAh**
+- **Blade**
+- **Bow**
+- **BrandMe**
+  - 01-270622
+  - 02-181022
+- **BrandMe NEW**
+  - 02
+  - 03
+  - 04
+- **BrandMe NEW Accessories**
+  - Double Plate
+  - Light Kit
+  - Printer Tray
+- **Charging Cabinet**
+- **Cling 2.0**
+  - Cling Extreme
+  - Cling Mast
+  - Cling Standard
+- **Cling Vesa 100**
+- **Cling stand**
+- **Core Stand add on swivel plate**
+- **Core stand (111B)**
+- **Dual Vesa Bracket**
+- **Flex Counter Top**
+- **Glass Mount**
+- **GlideTab**
+- **Grip and dock tiltting**
+- **Hover Tab**
+- **Hoverpad**
+- **IT Mount**
+  - 01
+  - 02
+- **Kickstand**
+  - Standart size
+- **Ledge Macbook Air 13 2020**
+  - 01
+  - 02
+  - 03
+- **Ledges**
+  - Macbook Air 13 2019 2020 ledge (MBALDG02)
+  - Macbook Air 13 2021 ledge (MBALDG03)
+  - Macbook Air 15 2023 ledge
+  - Macbook Air M2 13.6 2022 ledge (MBALDG04)
+  - Macbook pro 14 2021 ledge (MBPR14LDG01)
+  - Macbook pro 16 2021 ledge (MBPR16LDG02 )
+  - Universal Ledge Security Lock Adapter (UNVMBPRLDG01)
+- **Mac Mini**
+  - MMEN24
+  - MMEN76
+- **Mac Studio Ledge**
+- **Mac Studio Mount**
+  - Old
+  - REV J
+- **Mac Studio Stand**
+- **Magnetic Wall Mount**
+  - 01
+  - 02
+- **Magnetic stand**
+  - 01
+  - 02- update
+  - 03
+- **New folder**
+- **Nollie**
+- **OLD Swing 827W**
+- **Plus HUB**
+- **Power Move Connector (PMCON01)**
+- **Power Move Dock Station (PMDOCK01)**
+- **Power box**
+- **PowerMove Connector Galaxy tab A9 plus**
+  - Work Files
+- **PowerMove VHB kit instructions**
+- **Premium VESA Rolling Cart**
+  - 170W
+  - MCRSTDEXW
+- **Printer Kiosk**
+  - 01
+  - 02
+  - 03
+  - 04 REV H Portia
+- **Reach arm (660REACH)**
+- **Removal Tool (IT Mount) (RTM01)**
+- **Rise Cling**
+- **Rise Freedom**
+  - Rise Freedom Extend
+  - Rise Freedom Power Box
+  - Rise Freedom Rolling Floor Stand
+  - Rise freedom basket
+- **Rise Pole Stand**
+- **Rise Stand 2.0**
+- **Rokku**
+  - 01
+  - 02
+  - 03
+- **Secured Power Strip (SPWS)**
+  - 03
+- **Space**
+  - 01
+  - 02- update
+  - 03
+- **Swell**
+- **Swift**
+- **Swing Arm**
+  - 01
+  - 02
+  - 03
+- **Tablet Rail Mount**
+- **Tempered Glass**
+- **Universal rugged case holder**
+- **Utility Secure box**
+- **Verifone Multi charger CM5**
+- **Verifone_Multi Charger_ORICO Version_T650m**
+- **Voyce Stand**
+- **Wolf**
+  - 01
+  - 02
+- **slide&dock**
+- **stability base**
+- **wall mount bracket**
+
+---
+### _Keyshot Master Files
+
+10 loose file(s) at root
+
+---
+### _Products BOM
+
+2 loose file(s) at root
+
+- **100mm VESA Single  Dual J-Box Mounting Plate**
+- **360 Counter Top Stand**
+- **Additional Vesa Bracket**
+- **Adjustable**
+- **Blade**
+- **BrandMe**
+- **BrandMe NEW**
+  - Light Kit
+- **CartiPad 16 Devices Charging Cabinet WO Plugs**
+- **CartiPad Cart**
+- **Cling 2.0 Universal Tablet Security Stand**
+- **Core**
+- **Dual Vesa Bracket**
+- **EMV Adaptor**
+- **Flex**
+- **Free Standing Base**
+- **Grip and Dock**
+  - Grip and Dock Fixed
+  - Grip and Dock Tiltting
+  - Hand Grip
+- **Hover Tab Plate**
+- **Hover Tab Stand**
+- **IT Mount - Secure Mounting Plate**
+- **JBL Go Speaker Bracket**
+- **Mac studio ledge - MSLDG01**
+- **Mac studio mount-MSBKT01**
+- **Mac studio stand- MSSTD01**
+- **Magnetix**
+- **Plus Hub**
+- **Power Move**
+- **Power Move Connector**
+- **Rise**
+  - Rise 10
+  - Rise 20
+  - Rise 40
+  - Rise 60
+  - Rise Cling 20
+  - Rise Cling 40
+  - Rise Cling 60
+- **Rise Adhesive base Plate**
+- **Rise Freedom**
+  - Rise Freedom Accessories
+  - Rise Freedom Extend
+  - Rise freedom- Rolling floor stand
+- **Rise Stand 2.0**
+- **Rise V bracket**
+  - Rise V Bracket Adjustable Pole
+  - Rise V-Bracket Add on
+- **SlideDock**
+  - Plates for slidedock
+  - Slidedock
+- **Surface Tablet Ledge**
+- **Swing**
+- **Tablet Rail Mount**
+- **Universal Adhesive Plate**
+- **Universal Tablet Rugged Case Holder**
+- **VHB Mounting Pad Kit**
+- **Vesa Rotating plate**
+- **_Project Name (example)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **verifone P400 magnetic stand**
+
+---
+### _Project name_template
+
+- **Production**
+  - Box info
+  - Specs
+  - product name_V 03_01.02.19(example)
+- **Renderings**
+  - 01-renders
+  - Grafics for renders
+  - Key Files
+- **_Assets**
+  - Brief _PRD
+  - Mail
+  - Research
+  - Tech info
+- **_Docs**
+  - BOM
+  - Quotes
+  - pricing for vendor
+- **_Pics n Movies**
+  - 01
+- **_Press**
+  - Instructions
+  - logo + graphics
+  - presentations
+  - product page
+- **solid**
+  - _CAD dev
+  - _Electronics
+  - _Support Models
+
+---
+### customized for companies
+
+- **Adidas**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Alcon - space+AV capsule+logo**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Amico - 209IPDS custom**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Athena**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Beauty Star**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Choose2rent**
+  - NFC reader bracket
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - protective bumpers
+  - solid
+- **DHL - selfs servie kiosk**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **DHL kiosk+enclosure**
+  - New folder
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Dell 7320**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **EISMANN-Phone+EMV**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Fenix**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Finger Holder**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Foodigo**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Foodora- swing + Slide & Dock( 827BSLDK)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Groony (yuko)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Hiba rolling rise**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **ITALGAS**
+  - New folder
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - quote
+  - renders
+  - solid
+- **Kelly deli**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Kiosk-for spec+tabit (old)**
+  - press
+  - renders files
+- **Kitchen Mount (Mcdonalds)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **L'addition**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **McDonalands Mac Mini wall mount**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **McDonalds - Time clock wall mount**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **OVS**
+  - OVS - station
+  - OVS_SlideDock on Rise Cling
+- **POS+**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Quick shield**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **SAI_TRY keyboard tray-custom _SAI(ilya)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **SANTANDER CUSTOM PROJECT(Lele)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Shopify**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Shopify-Tablet Floor Stand**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Spotligth_Rukko_in wall**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Ten-bis**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **UK telescopic cling - KGTCFP01**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Unicredit**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Verifone-Aldi-Norma**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Wallmart for Mexico**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Werner Drescher-rolling rise**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **While apex a9 swipe**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **Wolt**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **X- Naut**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **ZUCCHETTI**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **advent health**
+  - MASTER
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **clamp on rail + slide & dock (finnair)**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **counter stand_Tab A7-Israeli pilot**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **desk stand**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **froebel gruppe**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **just eat**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **verifone slid dock hybrid**
+  - _Docs
+  - solid
+- **wallmart MX**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
+- **word360**
+  - Production
+  - Renderings
+  - _Assets
+  - _Docs
+  - _Pics n Movies
+  - _Press
+  - solid
