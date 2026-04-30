@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-04-30
+- Added `tests/test_integration.py` — 10 end-to-end integration tests covering Sprint 1 S1-T1 and S1-T2.
+- Tests exercise the full `watch → classify → enqueue → approve/redirect` pipeline using real filing rules and tmp_path isolation.
+- Confirms all 5 representative product filenames (Apex, Swell, Cling) classify correctly with HIGH confidence.
+- Confirms batch-approve moves files to correct `product-line/Product/subfolder/` destinations and writes `moves.jsonl` entries.
+- Confirms redirect flow moves to corrected destination and records the correction in LearningStore.
+- Confirms temp files (`.crdownload`) are ignored by the watcher handler.
+- Created `.env` from `.env.example` with real local paths.
+
 ## 2026-04-28
 - Fixed the review execution path to pass `source_rule` into `Mover` and persist it in `moves.jsonl` for both executed and failed moves.
 - Added derived `Settings.learning_db_path` and `Settings.learned_rules_path`, and updated CLI commands to use them instead of brittle string replacement.
