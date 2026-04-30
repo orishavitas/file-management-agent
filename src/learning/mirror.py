@@ -20,15 +20,7 @@ def export_to_yaml(store: "LearningStore", output_path: str = _MIRROR_PATH) -> s
     """Export all learned patterns to YAML. Returns output path."""
     all_products: dict[str, list[dict]] = {}
 
-    # Collect all patterns across products
-    # We do a raw query to get distinct products
-    with store._connect() as conn:
-        rows = conn.execute(
-            "SELECT DISTINCT product FROM learned_patterns ORDER BY product"
-        ).fetchall()
-        products = [r["product"] for r in rows]
-
-    for product in products:
+    for product in store.list_products():
         patterns = store.get_patterns(product)
         all_products[product] = [
             {
@@ -65,13 +57,53 @@ def import_from_yaml(store: "LearningStore", input_path: str = _MIRROR_PATH) -> 
         logger.warning(f"Mirror file not found: {input_path}")
         return 0
 
-    data = yaml.safe_load(p.read_text(encoding="utf-8"))
+    try:
+        data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    except yaml.YAMLError as exc:
+        logger.error(f"Failed to parse mirror file {input_path}: {exc}")
+        return 0
+
+    if not isinstance(data, dict):
+        logger.error(f"Mirror file must contain a top-level mapping: {input_path}")
+        return 0
+
     patterns = data.get("patterns", {})
+    if not isinstance(patterns, dict):
+        logger.error(f"Mirror file has invalid patterns payload: {input_path}")
+        return 0
     updated = 0
 
     for product, entries in patterns.items():
+        if not isinstance(entries, list):
+            logger.warning(f"Skipping malformed pattern list for product {product!r}")
+            continue
         for entry in entries:
+            if not isinstance(entry, dict):
+                logger.warning(f"Skipping malformed pattern entry for product {product!r}")
+                continue
+            subfolder = entry.get("subfolder")
+            source_rule = entry.get("source_rule")
+            correct_count = entry.get("correct_count")
+            wrong_count = entry.get("wrong_count")
+            if not all(isinstance(value, str) for value in (subfolder, source_rule)):
+                logger.warning(f"Skipping incomplete pattern entry for product {product!r}")
+                continue
+            if not all(isinstance(value, int) for value in (correct_count, wrong_count)):
+                logger.warning(f"Skipping pattern entry with invalid counts for product {product!r}")
+                continue
             with store._connect() as conn:
+                current = conn.execute(
+                    """SELECT correct_count, wrong_count
+                       FROM learned_patterns
+                       WHERE product = ? AND subfolder = ? AND source_rule = ?""",
+                    (product, subfolder, source_rule),
+                ).fetchone()
+                # Skip no-op imports so the command summary reflects actual changes, not file size.
+                if current is not None:
+                    existing_correct = int(current["correct_count"])
+                    existing_wrong = int(current["wrong_count"])
+                    if existing_correct == correct_count and existing_wrong == wrong_count:
+                        continue
                 conn.execute(
                     """INSERT INTO learned_patterns
                        (product, subfolder, source_rule, correct_count, wrong_count)
@@ -83,12 +115,12 @@ def import_from_yaml(store: "LearningStore", input_path: str = _MIRROR_PATH) -> 
                          last_updated = datetime('now')""",
                     (
                         product,
-                        entry["subfolder"],
-                        entry["source_rule"],
-                        entry["correct_count"],
-                        entry["wrong_count"],
-                        entry["correct_count"],
-                        entry["wrong_count"],
+                        subfolder,
+                        source_rule,
+                        correct_count,
+                        wrong_count,
+                        correct_count,
+                        wrong_count,
                     ),
                 )
                 updated += 1

@@ -7,8 +7,10 @@ staging/*
 config/gmail_token.json
 config/gmail_credentials.json
 reports/
+logs/*.log
 __pycache__/
 *.pyc
 .mypy_cache/
 .ruff_cache/
 .pytest_cache/
+.DS_Store

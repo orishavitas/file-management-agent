@@ -1,6 +1,6 @@
 import pytest
-from pathlib import Path
 from src.learning.store import LearningStore
+from src.learning.scorer import Scorer
 
 
 @pytest.fixture
@@ -58,11 +58,6 @@ def test_upsert_gmail_label(store):
 def test_get_patterns_empty(store):
     result = store.get_patterns("NonExistentProduct")
     assert result == []
-
-
-# ===== Scorer Tests =====
-
-from src.learning.scorer import Scorer
 
 
 class TestScorer:

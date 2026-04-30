@@ -59,6 +59,7 @@ def cmd_review(args: argparse.Namespace) -> None:
     from src.queue.manager import QueueManager
     from src.executor.mover import Mover
     from src.executor.reviewer import run_review_session
+    from src.learning.store import LearningStore
 
     queue = QueueManager(settings.db_path)
     mover = Mover(
@@ -66,7 +67,9 @@ def cmd_review(args: argparse.Namespace) -> None:
         log_path=settings.log_path,
         dry_run=settings.dry_run,
     )
-    run_review_session(queue=queue, mover=mover)
+    # Load the learning DB for review-time corrections without coupling the executor to settings lookups.
+    learning_store = LearningStore(settings.learning_db_path)
+    run_review_session(queue=queue, mover=mover, learning_store=learning_store)
 
 
 def cmd_audit(args: argparse.Namespace) -> None:
@@ -109,13 +112,24 @@ def cmd_sync(args: argparse.Namespace) -> None:
     from src.gmail.auth import get_credentials
     from src.gmail.fetcher import GmailFetcher
     from src.classifier.matcher import Matcher
+    from src.learning.extractor import PatternExtractor
+    from src.learning.store import LearningStore
     from src.queue.manager import QueueManager
 
     rules_path = str(Path(__file__).parent / "config" / "filing-rules.yaml")
     creds = get_credentials(settings.gmail_credentials_path, settings.gmail_token_path)
     matcher = Matcher(rules_path=rules_path)
     queue = QueueManager(settings.db_path)
-    fetcher = GmailFetcher(credentials=creds, matcher=matcher, queue=queue, settings=settings)
+    # Reuse the shared learning DB during sync so Gmail metadata becomes visible to later review sessions.
+    learning_store = LearningStore(settings.learning_db_path)
+    extractor = PatternExtractor(learning_store)
+    fetcher = GmailFetcher(
+        credentials=creds,
+        matcher=matcher,
+        queue=queue,
+        settings=settings,
+        learning_extractor=extractor,
+    )
 
     days = getattr(args, "days", settings.gmail_poll_days)
     enqueued = fetcher.sync(days=days)
@@ -131,14 +145,12 @@ def cmd_learn(args: argparse.Namespace) -> None:
     from src.learning.extractor import PatternExtractor
     from src.learning.mirror import export_to_yaml, import_from_yaml
 
-    # Use separate DB for learning data to keep queue.db clean
-    learn_db = settings.db_path.replace("queue.db", "learning.db")
-    store = LearningStore(learn_db)
+    store = LearningStore(settings.learning_db_path)
     extractor = PatternExtractor(store)
 
     if getattr(args, "import_yaml", False):
-        count = import_from_yaml(store)
-        print(f"Imported {count} pattern entries from data/learned-rules.yaml")
+        count = import_from_yaml(store, settings.learned_rules_path)
+        print(f"Imported {count} pattern entries from {settings.learned_rules_path}")
         return
 
     # Extract from move log
@@ -146,9 +158,9 @@ def cmd_learn(args: argparse.Namespace) -> None:
     print(f"Updated {updated} patterns from move log.")
 
     # Export mirror YAML
-    out = export_to_yaml(store)
+    out = export_to_yaml(store, settings.learned_rules_path)
     print(f"Exported learned patterns → {out}")
-    print("Edit data/learned-rules.yaml to adjust certainty, then run: python agent.py learn --import")
+    print(f"Edit {out} to adjust certainty, then run: python agent.py learn --import")
 
 
 def cmd_corrections(args: argparse.Namespace) -> None:
@@ -158,8 +170,7 @@ def cmd_corrections(args: argparse.Namespace) -> None:
 
     from src.learning.store import LearningStore
 
-    learn_db = settings.db_path.replace("queue.db", "learning.db")
-    store = LearningStore(learn_db)
+    store = LearningStore(settings.learning_db_path)
     corrections = store.get_corrections(limit=20)
 
     if not corrections:
@@ -170,7 +181,7 @@ def cmd_corrections(args: argparse.Namespace) -> None:
     for c in corrections:
         orig = f"{c['original_product']}/{c['original_subfolder']}" if c['original_product'] else "UNMATCHED"
         corr = f"{c['corrected_product']}/{c['corrected_subfolder']}"
-        src = c['source_path'].split('/')[-1].split('\\')[-1]
+        src = Path(c["source_path"]).name
         print(f"  {src}: {orig} → {corr}  [{c['created_at'][:10]}]")
 
 

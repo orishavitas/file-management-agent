@@ -1,5 +1,4 @@
 import pytest
-from pathlib import Path
 from src.queue.schema import init_db
 from src.queue.manager import QueueManager
 

@@ -1,6 +1,5 @@
-import os
-import pytest
 from src.config import Settings
+
 
 def test_settings_loads_from_env(tmp_path, monkeypatch):
     monkeypatch.setenv("AGENT_DOWNLOADS_PATH", str(tmp_path))
@@ -14,6 +13,9 @@ def test_settings_loads_from_env(tmp_path, monkeypatch):
     s = Settings()
     assert str(tmp_path) in s.downloads_path
     assert s.dry_run is False
+    assert s.learning_db_path == str(tmp_path / "learning.db")
+    assert s.learned_rules_path == str(tmp_path / "learned-rules.yaml")
+
 
 def test_settings_dry_run_flag(tmp_path, monkeypatch):
     monkeypatch.setenv("AGENT_DOWNLOADS_PATH", str(tmp_path))

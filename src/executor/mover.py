@@ -18,7 +18,13 @@ class Mover:
         self.log_path = Path(log_path)
         self.dry_run = dry_run
 
-    def move(self, source_path: str, product: str, subfolder: str) -> Optional[str]:
+    def move(
+        self,
+        source_path: str,
+        product: str,
+        subfolder: str,
+        source_rule: Optional[str] = None,
+    ) -> Optional[str]:
         """
         Move source_path into product_line/product/subfolder/.
         Returns destination path on success, None on failure.
@@ -34,12 +40,20 @@ class Mover:
         try:
             dest_dir.mkdir(parents=True, exist_ok=True)
             shutil.move(str(src), str(dest))
-            self._log(source_path, str(dest), product, subfolder, "executed")
+            self._log(source_path, str(dest), product, subfolder, "executed", source_rule=source_rule)
             logger.info(f"Moved: {src.name} → {product}/{subfolder}/")
             return str(dest)
         except Exception as exc:
             logger.error(f"Failed to move {src.name}: {exc}")
-            self._log(source_path, str(dest), product, subfolder, "failed", error=str(exc))
+            self._log(
+                source_path,
+                str(dest),
+                product,
+                subfolder,
+                "failed",
+                error=str(exc),
+                source_rule=source_rule,
+            )
             return None
 
     def _log(
@@ -50,6 +64,7 @@ class Mover:
         subfolder: str,
         status: str,
         error: str = "",
+        source_rule: Optional[str] = None,
     ) -> None:
         """Append one JSON line to moves.jsonl."""
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -61,6 +76,8 @@ class Mover:
             "subfolder": subfolder,
             "status": status,
         }
+        if source_rule:
+            entry["source_rule"] = source_rule
         if error:
             entry["error"] = error
         with self.log_path.open("a", encoding="utf-8") as f:

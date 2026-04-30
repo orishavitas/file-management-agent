@@ -118,6 +118,13 @@ class LearningStore:
             ).fetchall()
             return [dict(r) for r in rows]
 
+    def list_products(self) -> list[str]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT DISTINCT product FROM learned_patterns ORDER BY product"
+            ).fetchall()
+            return [str(r["product"]) for r in rows]
+
     # --- Gmail Senders ---
 
     def upsert_sender(

@@ -1,6 +1,5 @@
 import pytest
 from pathlib import Path
-import yaml
 from src.auditor.scanner import Scanner
 
 

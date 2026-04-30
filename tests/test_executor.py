@@ -40,12 +40,18 @@ def test_move_writes_log_entry(tmp_env):
         log_path=str(tmp_env["log_file"]),
         dry_run=False,
     )
-    mover.move(str(tmp_env["src_file"]), "Apex", "Renderings/01-renders")
+    mover.move(
+        str(tmp_env["src_file"]),
+        "Apex",
+        "Renderings/01-renders",
+        source_rule="keyword:render",
+    )
     log_lines = tmp_env["log_file"].read_text().strip().splitlines()
     assert len(log_lines) == 1
     entry = json.loads(log_lines[0])
     assert entry["product"] == "Apex"
     assert entry["status"] == "executed"
+    assert entry["source_rule"] == "keyword:render"
 
 
 def test_dry_run_does_not_move(tmp_env):
@@ -69,7 +75,13 @@ def test_move_locked_file_logs_failure(tmp_env, monkeypatch):
         log_path=str(tmp_env["log_file"]),
         dry_run=False,
     )
-    result = mover.move(str(tmp_env["src_file"]), "Apex", "Renderings/01-renders")
+    result = mover.move(
+        str(tmp_env["src_file"]),
+        "Apex",
+        "Renderings/01-renders",
+        source_rule="keyword:render",
+    )
     assert result is None
     entry = json.loads(tmp_env["log_file"].read_text().strip())
     assert entry["status"] == "failed"
+    assert entry["source_rule"] == "keyword:render"

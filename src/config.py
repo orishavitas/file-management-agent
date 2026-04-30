@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,3 +19,11 @@ class Settings(BaseSettings):
     gmail_token_path: str = "config/gmail_token.json"
     gmail_poll_days: int = 7
     dry_run: bool = False
+
+    @property
+    def learning_db_path(self) -> str:
+        return str(Path(self.db_path).with_name("learning.db"))
+
+    @property
+    def learned_rules_path(self) -> str:
+        return str(Path(self.db_path).with_name("learned-rules.yaml"))

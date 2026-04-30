@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from src.queue.manager import QueueManager
     from src.classifier.matcher import Matcher
     from src.config import Settings
+    from src.learning.extractor import PatternExtractor
 
 
 class GmailFetcher:
@@ -30,12 +31,14 @@ class GmailFetcher:
         matcher: "Matcher",
         queue: "QueueManager",
         settings: "Settings",
+        learning_extractor: "PatternExtractor | None" = None,
     ) -> None:
         from googleapiclient.discovery import build
         self._service = build("gmail", "v1", credentials=credentials)
         self.matcher = matcher
         self.queue = queue
         self.settings = settings
+        self.learning_extractor = learning_extractor
 
     def sync(self, days: int = 7) -> int:
         """
@@ -115,6 +118,9 @@ class GmailFetcher:
         msg = self._service.users().messages().get(
             userId="me", msgId=msg_id, format="full"
         ).execute()
+        # Learn once per message so sender/label signals stay tied to the email, not attachment count.
+        if self.learning_extractor is not None:
+            self.learning_extractor.extract_from_gmail_message(msg)
         parts = self._extract_parts(msg.get("payload", {}))
         enqueued = 0
 
