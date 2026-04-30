@@ -1,0 +1,149 @@
+# Learning Core — Collision & Gap Review
+# Reviewed: 2026-04-28 | Range: 4e9a672..38e2e21 | Model: claude-opus-4-7
+
+## COLLISIONS
+
+C1  [CRITICAL] src/executor/mover.py:56-67 vs src/learning/extractor.py:69
+    Mover._log() never writes `source_rule` to moves.jsonl.
+    Extractor reads entry.get("source_rule", "unknown") — every learned pattern
+    collapses to key "unknown", making the UNIQUE(product, subfolder, source_rule)
+    constraint bucket all rules into one row per (product, subfolder).
+    Fix: add source_rule param to Mover.move() / _log(); pass from reviewer.py.
+
+C2  [HIGH] agent.py:135,161 — db_path.replace("queue.db", "learning.db")
+    If AGENT_DB_PATH doesn't end in literal "queue.db" (e.g. "data/myqueue.db"
+    or absolute path), replace() is a no-op and LearningStore writes the four
+    learning tables INTO queue.db — pollutes the queue schema.
+    Fix: derive learning_db_path as a proper Settings field, not a string replace.
+
+C3  [HIGH] src/learning/store.py:14 UNIQUE(product, subfolder, source_rule)
+    Matcher emits sentinel source_rule values ("no_product_match",
+    "ambiguous_multi_product", "no_subfolder_rule") with empty product/subfolder.
+    Any call to update_pattern on these sentinels silently merges all unmatched
+    items into a single row.
+    Fix: guard update_pattern against sentinel source_rule values.
+
+C4  [MEDIUM] src/learning/mirror.py:25 vs src/learning/store.py — _connect() access
+    mirror.export_to_yaml() calls store._connect() directly (private API).
+    Rename breaks mirror silently at test-fixture import time.
+    Fix: add public get_all_products() to LearningStore; remove _connect from mirror.
+
+C5  [MEDIUM] src/learning/mirror.py:73-94 — import_from_yaml schema asymmetry
+    First INSERT relies on column default for last_updated; ON CONFLICT branch
+    sets it to now. The `version` and `note` YAML fields are never read on import
+    — a future schema bump will be silently ignored.
+
+C6  [LOW] tests/test_learning.py:65 — unused Path import on line 2; Scorer import
+    placed mid-file after function-level tests (lint noise).
+
+C7  [LOW] src/learning/store.py:148-162 — upsert_label match_count semantics
+    Every upsert increments match_count, conflating "saw this label" with
+    "bootstrapping a mapping." An explicit bootstrap path would double-count.
+
+
+## GAPS — INTEGRATION
+
+G1  [CRITICAL] src/queue/manager.py + src/executor/mover.py
+    Queue stores source_rule (watcher/handler.py:71, gmail/fetcher.py:158) for
+    every pending move. Mover.move() never receives or logs it.
+    Source_rule is lost between approval and the JSONL log extractor reads.
+
+G2  [CRITICAL] src/executor/reviewer.py + src/learning/store.py:72
+    record_correction() is never called outside tests. reviewer.py has no "correct
+    this entry" code path — corrections table can never be populated.
+    cmd_corrections will always print "No corrections recorded yet."
+
+G3  [CRITICAL] src/learning/scorer.py — Scorer unreachable from any real path
+    Scorer is never instantiated outside tests. reviewer.py still prints raw
+    `confidence` only. The entire scorer module has no effect on user output.
+
+G4  [HIGH] src/learning/extractor.py:25 + src/gmail/fetcher.py
+    extract_from_gmail_message() is never called from GmailFetcher.sync or
+    anywhere else. Sender/label signals will never enter the store.
+
+G5  [HIGH] No watcher/queue path calls LearningStore
+    The only auto-feedback producer (move log) is broken (C1). The only consumers
+    (cmd_corrections, mirror YAML) read data never populated by real flows.
+    End-to-end the learning core is a closed loop with itself.
+
+G6  [MEDIUM] src/learning/mirror.py:16 — _MIRROR_PATH hardcoded relative path
+    "data/learned-rules.yaml" violates CLAUDE.md "All paths from Settings" rule.
+    Breaks if agent.py is run from a different cwd.
+    Fix: derive from settings.db_path alongside learning_db_path.
+
+
+## GAPS — DEAD DATA
+
+D1  [HIGH] src/learning/store.py:22 — gmail_senders.trust_score (REAL DEFAULT 0.5)
+    Written by schema, never set/read/queried. Dead column.
+
+D2  [HIGH] src/learning/store.py:139,164 — get_sender() / get_label()
+    Never called outside test code. Sender/label data is write-only.
+
+D3  [MEDIUM] src/learning/store.py:21 — gmail_senders.product
+    Upserted via COALESCE(?, product) but always passed as None (extractor line 38
+    only passes sender_email). Column is NULL forever in practice.
+
+D4  [LOW] src/learning/__init__.py — empty; no re-exports
+    Package boundary undocumented; callers must use full import paths.
+
+
+## GAPS — ERROR HANDLING
+
+E1  [HIGH] src/learning/mirror.py:68-69
+    yaml.safe_load raises yaml.YAMLError on malformed input — uncaught, crashes CLI.
+    If safe_load returns None (empty file), data.get() raises AttributeError.
+
+E2  [HIGH] src/learning/mirror.py:86-92
+    Bracket access on entry dict (subfolder, source_rule, correct_count, wrong_count).
+    Missing key raises KeyError mid-loop; partial writes are already committed;
+    remaining entries are skipped silently.
+
+E3  [MEDIUM] src/learning/extractor.py:59
+    log.read_text() loads entire moves.jsonl into memory unbounded.
+    OSError / UnicodeDecodeError uncaught.
+
+E4  [LOW] agent.py:171
+    c['source_path'].split('/')[-1].split('\\')[-1] — use Path(...).name instead;
+    would TypeError if source_path is not a str.
+
+
+## GAPS — SCHEMA / MIGRATION
+
+S1  [HIGH] src/learning/store.py:6-46
+    All four tables use CREATE TABLE IF NOT EXISTS only — no ALTER TABLE migrations.
+    Existing learning.db files miss any new columns; code fails with
+    OperationalError: no such column at SELECT-time with no user-visible warning.
+
+
+## GAPS — TEST COVERAGE
+
+T1  src/learning/extractor.py:25-47 — extract_from_gmail_message() zero coverage
+    _parse_sender, CATEGORY_ prefix stripping, generic-label skip list all untested.
+
+T2  src/learning/extractor.py:49-75 — extract_from_move_log() zero coverage
+    "unknown" rule fallback, missing-file path, bad-JSON warning path all untested.
+    Also fundamentally broken (see C1) — tests would have caught this.
+
+T3  src/learning/mirror.py — zero coverage
+    export_to_yaml / import_from_yaml round-trip not tested.
+    Schema field naming mismatches between export and import would not be caught.
+
+T4  src/learning/scorer.py — MEDIUM confidence branch (lines 63-66) untested
+    Both no-history and learned-history sub-branches; boundary values at
+    total=10 accuracy=0.95 vs total=9 also untested.
+
+T5  agent.py:125-174 — cmd_learn / cmd_corrections zero coverage
+    Exercises the db_path.replace heuristic (C2) — the riskiest wiring.
+
+
+## PRIORITY ORDER FOR FIXES
+1. C1 + G1  — source_rule end-to-end (move log → extractor loop is broken)
+2. C2        — Settings.learning_db_path (wrong DB on non-standard paths)
+3. G2 + G3  — wire record_correction + Scorer into reviewer.py
+4. G4        — call extract_from_gmail_message from GmailFetcher.sync
+5. E1 + E2  — mirror.py error handling (yaml + key access)
+6. S1        — schema migration strategy
+7. C3        — sentinel source_rule guard in update_pattern
+8. D1 + D3  — remove or wire trust_score / gmail_senders.product
+9. T1–T5   — test coverage for extractor, mirror, scorer MEDIUM, cmd_learn
