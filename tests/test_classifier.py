@@ -79,8 +79,35 @@ def test_corrected_dropbox_product_names_classify(matcher, filename, expected_pr
     assert result.confidence == "HIGH"
 
 
-def test_dest_path_always_none(matcher):
+def test_dest_path_none_without_product_line_path(matcher):
     # dest_path is intentionally None from classifier — resolved by executor using product_line_path
     result = matcher.classify("/downloads/apex_render_v3.png")
     assert result is not None
     assert result.dest_path is None
+
+
+def test_default_route_uses_common_inbox(matcher, tmp_path):
+    result = matcher.classify(
+        "/downloads/apex_quote_2026.pdf",
+        product_line_path=str(tmp_path / "product-line"),
+    )
+
+    assert result is not None
+    assert result.product == "Apex"
+    assert result.subfolder == "_common/_inbox"
+    assert result.dest_path == str(tmp_path / "product-line" / "_common" / "_inbox" / "apex_quote_2026.pdf")
+
+
+def test_sku_route_uses_existing_sku_folder_when_unambiguous(matcher, tmp_path):
+    sku_dir = tmp_path / "product-line" / "Apex" / "Apex iPad pro 11 - M4 2024 (11PAPX4B)"
+    sku_dir.mkdir(parents=True)
+
+    result = matcher.classify(
+        "/downloads/datasheet_11PAPX4B.pdf",
+        product_line_path=str(tmp_path / "product-line"),
+    )
+
+    assert result is not None
+    assert result.product == "Apex"
+    assert result.subfolder == "Production/Specs"
+    assert result.dest_path == str(sku_dir / "Production" / "Specs" / "datasheet_11PAPX4B.pdf")

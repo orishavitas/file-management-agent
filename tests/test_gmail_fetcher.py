@@ -64,10 +64,15 @@ class FakeQueue:
 
 
 class FakeMatcher:
-    def classify(self, source_path: str) -> SimpleNamespace:
+    def classify(
+        self,
+        source_path: str,
+        product_line_path: str | None = None,
+    ) -> SimpleNamespace:
         return SimpleNamespace(
             product="Apex",
-            subfolder="_Docs/Quotes",
+            subfolder="_common/_inbox",
+            dest_path=str(Path(product_line_path or "") / "_common" / "_inbox" / Path(source_path).name),
             confidence="HIGH",
             source_rule="keyword:quote",
         )

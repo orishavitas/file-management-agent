@@ -69,11 +69,11 @@ def env(tmp_path, monkeypatch):
 
 TEST_FILES = [
     # (filename, expected_product, expected_subfolder)
-    ("APEX_render_v3.png",        "Apex",   "Renderings/01-renders"),
-    ("apex_quote_2026.pdf",       "Apex",   "_Docs/Quotes"),
-    ("swell_quote_2026.pdf",      "Swell",  "_Docs/Quotes"),
-    ("cling_bom_final.xlsx",      "Cling",  "_Docs/BOM"),
-    ("apex_logo_blue.ai",         "Apex",   "_Press/logo + graphics"),
+    ("APEX_render_v3.png",        "Apex",   "_common/_inbox"),
+    ("apex_quote_2026.pdf",       "Apex",   "_common/_inbox"),
+    ("swell_quote_2026.pdf",      "Swell",  "_common/_inbox"),
+    ("cling_bom_final.xlsx",      "Cling",  "_common/_inbox"),
+    ("apex_logo_blue.ai",         "Apex",   "_common/_inbox"),
 ]
 
 
@@ -151,14 +151,14 @@ def test_approve_moves_file_and_writes_log(env):
 
     _approve_items(pending, env["queue"], env["mover"])
 
-    dest = env["product_line"] / "Apex" / "_Docs/Quotes" / "apex_quote_2026.pdf"
+    dest = env["product_line"] / "_common" / "_inbox" / "apex_quote_2026.pdf"
     assert dest.exists(), f"Expected file at {dest}"
 
     log_lines = env["log"].read_text().strip().splitlines()
     assert len(log_lines) == 1
     entry = json.loads(log_lines[0])
     assert entry["product"] == "Apex"
-    assert entry["subfolder"] == "_Docs/Quotes"
+    assert entry["subfolder"] == "_common/_inbox"
     assert entry["status"] == "executed"
 
 
@@ -179,12 +179,15 @@ def test_approve_all_five_files_land_correctly(env):
     _approve_items(pending, env["queue"], env["mover"])
 
     for filename, expected_product, expected_subfolder in TEST_FILES:
-        dest = env["product_line"] / expected_product / expected_subfolder / filename
+        if expected_subfolder == "_common/_inbox":
+            dest = env["product_line"] / "_common" / "_inbox" / filename
+        else:
+            dest = env["product_line"] / expected_product / expected_subfolder / filename
         assert dest.exists(), f"Missing: {dest}"
 
     log_lines = env["log"].read_text().strip().splitlines()
     assert len(log_lines) == len(TEST_FILES)
-    statuses = [json.loads(l)["status"] for l in log_lines]
+    statuses = [json.loads(line)["status"] for line in log_lines]
     assert all(s == "executed" for s in statuses)
 
 
@@ -207,12 +210,12 @@ def test_redirect_moves_to_corrected_dest_and_records_correction(env):
     pending = env["queue"].list_pending()
     assert len(pending) == 1
     item = pending[0]
-    assert item["subfolder"] == "Renderings/01-renders"
+    assert item["subfolder"] == "_common/_inbox"
 
     # Operator corrects: should be _Docs/Quotes instead
     _redirect_item(item, "Apex/_Docs/Quotes", env["queue"], env["mover"], env["store"])
 
-    wrong_dest = env["product_line"] / "Apex" / "Renderings/01-renders" / "apex_render_v3.png"
+    wrong_dest = env["product_line"] / "_common" / "_inbox" / "apex_render_v3.png"
     right_dest = env["product_line"] / "Apex" / "_Docs/Quotes" / "apex_render_v3.png"
     assert not wrong_dest.exists()
     assert right_dest.exists()
@@ -220,3 +223,28 @@ def test_redirect_moves_to_corrected_dest_and_records_correction(env):
     corrections = env["store"].get_corrections()
     assert len(corrections) == 1
     assert corrections[0]["corrected_subfolder"] == "_Docs/Quotes"
+
+
+def test_handler_routes_sku_file_to_existing_sku_subfolder(env):
+    sku_dir = env["product_line"] / "Apex" / "Apex iPad pro 11 - M4 2024 (11PAPX4B)"
+    sku_dir.mkdir(parents=True)
+    src = env["downloads"] / "apex_datasheet_11PAPX4B.pdf"
+    src.write_bytes(b"pdf-data")
+
+    handler = DownloadsHandler(
+        matcher=env["matcher"],
+        queue=env["queue"],
+        settings=env["settings"],
+    )
+    handler.on_created(FileCreatedEvent(str(src)))
+
+    pending = env["queue"].list_pending()
+    assert len(pending) == 1
+    item = pending[0]
+    assert item["product"] == "Apex"
+    assert item["subfolder"] == "Production/Specs"
+    assert item["dest_path"] == str(sku_dir / "Production" / "Specs" / "apex_datasheet_11PAPX4B.pdf")
+
+    _approve_items(pending, env["queue"], env["mover"])
+
+    assert (sku_dir / "Production" / "Specs" / "apex_datasheet_11PAPX4B.pdf").exists()

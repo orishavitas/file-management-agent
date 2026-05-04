@@ -2,16 +2,15 @@
 
 ## Active
 
-### Sprint 2 — SOP Enforcement (Codex)
-- [ ] S2-T4: Routing rewrite — land files at `<Product>/_common/_inbox/` by default (needs T3)
-- [ ] S2-T5: `scripts/typo_sweep.py` — dry-run only, no live Dropbox writes without approval
+### Sprint 2 - SOP Enforcement (Codex)
+- [ ] S2-T5: `scripts/typo_sweep.py` - dry-run only, no live Dropbox writes without approval
 - [ ] S2-T6: `src/reporter/monday_reporter.py` + `audit --sop --post-monday` flag
 
 ### Backlog
-- [ ] Gmail OAuth setup (S2-T1 from work plan) — requires browser flow from Shepard-Commander
+- [ ] Gmail OAuth setup (S2-T1 from work plan) - requires browser flow from Shepard-Commander
 - [ ] If auto-approve or stored review tiers are added later, introduce a real queue `certainty` column and score items at enqueue time.
-- [ ] Sprint 1 — S1-T3: Smoke-test `python agent.py audit` against real product line folder.
-- [ ] Sprint 1 — S1-T4: Smoke-test `--dry-run` flag across all commands.
+- [ ] Sprint 1 - S1-T3: Smoke-test `python agent.py audit` against real product line folder.
+- [ ] Sprint 1 - S1-T4: Smoke-test `--dry-run` flag across all commands.
 
 ## Done
 - [x] Engrain deletion safety hard truth: backup and rollback point must precede any required deletion.
@@ -26,8 +25,9 @@
 - [x] Add end-to-end coverage for Gmail sync learning so sender/label extraction is exercised through the public sync path.
 - [x] Decide to keep certainty display-only for now; persisting it would require enqueue-time scoring and a queue schema migration.
 - [x] Establish repo-maintained memory/changelog/TODO/handoff conventions.
-- [x] Sprint 1 S1-T1: Integration test proves watch → classify → enqueue pipeline on 5 real product filenames.
+- [x] Sprint 1 S1-T1: Integration test proves watch -> classify -> enqueue pipeline on 5 real product filenames.
 - [x] Sprint 1 S1-T2: Integration test proves review approve and redirect flows move files to correct subfolders and write log entries.
 - [x] Sprint 2 S2-T1: Created `config/structure-sop.yaml` from the governing SOP appendix.
 - [x] Sprint 2 S2-T2: Added read-only SOP validator, `audit --sop`, combined SOP report, and validator tests.
 - [x] Sprint 2 S2-T3: Fixed Dropbox product-name mismatches in `filing-rules.yaml`.
+- [x] Sprint 2 S2-T4: Rewrote routing so default moves land in `_common/_inbox`, with SKU-folder routing only when filename SKU and subfolder are unambiguous.

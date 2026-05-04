@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Optional
 import yaml  # type: ignore
 from src.classifier.base import ClassificationResult
+from src.classifier.routing import RouteDecision, build_route
 
 
 class Matcher:
@@ -28,7 +29,11 @@ class Matcher:
         with open(path, encoding="utf-8") as f:
             return yaml.safe_load(f)
 
-    def classify(self, filepath: str) -> Optional[ClassificationResult]:
+    def classify(
+        self,
+        filepath: str,
+        product_line_path: str | None = None,
+    ) -> Optional[ClassificationResult]:
         name = Path(filepath).name
         stem = Path(filepath).stem.lower()
         ext = Path(filepath).suffix.lower()
@@ -68,22 +73,63 @@ class Matcher:
         subfolder, confidence, rule = self._match_subfolder(stem, ext)
 
         if subfolder is None:
+            dest_path = None
+            routed_subfolder = None
+            if product_line_path is not None:
+                route = self.build_dest_path(
+                    product_line_path=product_line_path,
+                    product=product["name"],
+                    source_path=filepath,
+                    subfolder=None,
+                    confidence="LOW",
+                )
+                dest_path = route.dest_path
+                routed_subfolder = route.subfolder
             return ClassificationResult(
                 source_path=filepath,
                 product=product["name"],
-                subfolder=None,
-                dest_path=None,
+                subfolder=routed_subfolder,
+                dest_path=dest_path,
                 confidence="LOW",
                 source_rule="no_subfolder_rule",
             )
 
+        dest_path = None
+        routed_subfolder = subfolder
+        if product_line_path is not None:
+            route = self.build_dest_path(
+                product_line_path=product_line_path,
+                product=product["name"],
+                source_path=filepath,
+                subfolder=subfolder,
+                confidence=confidence,
+            )
+            dest_path = route.dest_path
+            routed_subfolder = route.subfolder
+
         return ClassificationResult(
             source_path=filepath,
             product=product["name"],
-            subfolder=subfolder,
-            dest_path=None,  # Resolved by executor using product_line_path
+            subfolder=routed_subfolder,
+            dest_path=dest_path,
             confidence=confidence,
             source_rule=rule,
+        )
+
+    def build_dest_path(
+        self,
+        product_line_path: str,
+        product: str,
+        source_path: str,
+        subfolder: str | None,
+        confidence: str,
+    ) -> RouteDecision:
+        return build_route(
+            product_line_path=product_line_path,
+            product=product,
+            source_path=source_path,
+            matched_subfolder=subfolder,
+            confidence=confidence,
         )
 
     def _should_ignore(self, filename: str) -> bool:

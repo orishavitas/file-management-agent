@@ -83,7 +83,7 @@ def _print_list(items: list[dict], learning_store: "LearningStore | None" = None
     for i, item in enumerate(items, 1):
         conf = _fmt_confidence(item["confidence"])
         src = Path(item["source_path"]).name
-        dest = f"{item['product']}/{item['subfolder']}/" if item["product"] else "??? (unmatched)"
+        dest = _display_destination(item)
         certainty = _certainty_text(item, learning_store)
         print(f"[{i:>3}]  {src:<40} → {dest:<50} ({conf}{certainty})")
     print()
@@ -109,12 +109,21 @@ def _approve_items(items: list[dict], queue: "QueueManager", mover: "Mover") -> 
         if item["product"] is None or item["subfolder"] is None:
             print(f"  [SKIP] LOW confidence — manual review needed: {item['source_path']}")
             continue
-        result = mover.move(
-            item["source_path"],
-            item["product"],
-            item["subfolder"],
-            source_rule=item.get("source_rule"),
-        )
+        if item.get("dest_path"):
+            result = mover.move_to_path(
+                item["source_path"],
+                item["dest_path"],
+                item["product"],
+                item["subfolder"],
+                source_rule=item.get("source_rule"),
+            )
+        else:
+            result = mover.move(
+                item["source_path"],
+                item["product"],
+                item["subfolder"],
+                source_rule=item.get("source_rule"),
+            )
         if result is not None:
             queue.mark_executed(item["id"])
             approved += 1
@@ -122,6 +131,14 @@ def _approve_items(items: list[dict], queue: "QueueManager", mover: "Mover") -> 
             queue.mark_failed(item["id"], "Move failed — see logs")
             failed += 1
     print(f"Approved: {approved} moved, {failed} failed.")
+
+
+def _display_destination(item: dict) -> str:
+    if not item["product"]:
+        return "??? (unmatched)"
+    if item.get("subfolder") == "_common/_inbox":
+        return "_common/_inbox/"
+    return f"{item['product']}/{item['subfolder']}/"
 
 
 def _certainty_text(item: dict, learning_store: "LearningStore | None") -> str:

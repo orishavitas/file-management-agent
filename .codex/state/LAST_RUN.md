@@ -1,5 +1,32 @@
 # Last Run
 
+## 2026-05-04 - Sprint 2 S2-T4
+
+What changed:
+- Added classifier route decisions for `_common/_inbox` default routing and existing SKU-folder routing.
+- Updated watcher and Gmail enqueue paths to store matcher-resolved destination paths.
+- Updated reviewer approval and mover execution to honor queued destination paths.
+- Updated integration, classifier, reviewer, executor, and Gmail tests for the new routing contract.
+- Updated TODO, changelog, sprint doc, and AGENTS memory.
+
+Commands run:
+- `.\.venv\Scripts\python.exe -m pytest tests/test_classifier.py tests/test_integration.py tests/test_reviewer.py tests/test_executor.py tests/test_gmail_fetcher.py -q`
+- `.\.venv\Scripts\python.exe -m ruff check src/ agent.py tests/test_classifier.py tests/test_integration.py tests/test_reviewer.py tests/test_executor.py tests/test_gmail_fetcher.py`
+- `.\.venv\Scripts\python.exe -m mypy src/ agent.py --ignore-missing-imports`
+- `.\.venv\Scripts\python.exe -m pytest tests/ -x -q`
+
+Result:
+- Focused test suite passed: 38 tests.
+- Full test suite passed: 76 tests.
+- Mypy passed.
+- Ruff passed.
+
+Remaining risk:
+- SKU routing requires the matching SKU folder to already exist. If none or multiple match, the route intentionally falls back to `_common/_inbox`.
+
+Next safe step:
+- Sprint 2 S2-T5 typo sweep script, dry-run by default and no live Dropbox writes without explicit approval.
+
 ## 2026-05-04 - Checkpoint Before S2-T4
 
 What changed:

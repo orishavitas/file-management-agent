@@ -109,7 +109,7 @@ Update `tests/test_filing_rules.py` and `tests/test_classifier.py` to use the co
 
 ## S2-T4 — Routing rewrite: land files at `_common/_inbox/`
 **Assignee:** Codex
-**Status:** ready (do S2-T3 first)
+**Status:** done
 **Effort:** medium
 
 Update the routing logic so the agent no longer tries to file directly into `Product/subfolder/`. Instead, follow the decision tree from `docs/structure-analysis.md` Section 6.3.

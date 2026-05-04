@@ -1,6 +1,6 @@
 # Task State
 
-Current objective: Sprint 2 S2-T2 complete - SOP validator and audit --sop reporting implemented.
+Current objective: Sprint 2 S2-T4 complete - default incoming files route to `_common/_inbox`, with SKU-specific routing only when safe.
 
 Constraints:
 - Read `AGENTS.md`, `CLAUDE.md`, and this file before code changes.

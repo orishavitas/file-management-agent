@@ -56,6 +56,62 @@ class Mover:
             )
             return None
 
+    def move_to_path(
+        self,
+        source_path: str,
+        dest_path: str,
+        product: str,
+        subfolder: str,
+        source_rule: Optional[str] = None,
+    ) -> Optional[str]:
+        """Move source_path to an already resolved destination under product_line_path."""
+        src = Path(source_path)
+        dest = Path(dest_path)
+        dest_dir = dest.parent
+
+        if not self._is_under_product_line(dest):
+            logger.error(f"Refusing destination outside product line: {dest}")
+            self._log(
+                source_path,
+                str(dest),
+                product,
+                subfolder,
+                "failed",
+                error="Destination outside product line",
+                source_rule=source_rule,
+            )
+            return None
+
+        if self.dry_run:
+            logger.info(f"[DRY RUN] Would move: {src} â†’ {dest}")
+            return str(dest)
+
+        try:
+            dest_dir.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(src), str(dest))
+            self._log(source_path, str(dest), product, subfolder, "executed", source_rule=source_rule)
+            logger.info(f"Moved: {src.name} â†’ {dest}")
+            return str(dest)
+        except Exception as exc:
+            logger.error(f"Failed to move {src.name}: {exc}")
+            self._log(
+                source_path,
+                str(dest),
+                product,
+                subfolder,
+                "failed",
+                error=str(exc),
+                source_rule=source_rule,
+            )
+            return None
+
+    def _is_under_product_line(self, path: Path) -> bool:
+        try:
+            path.resolve().relative_to(self.product_line.resolve())
+            return True
+        except ValueError:
+            return False
+
     def _log(
         self,
         source: str,

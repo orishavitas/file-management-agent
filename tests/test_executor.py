@@ -85,3 +85,45 @@ def test_move_locked_file_logs_failure(tmp_env, monkeypatch):
     entry = json.loads(tmp_env["log_file"].read_text().strip())
     assert entry["status"] == "failed"
     assert entry["source_rule"] == "keyword:render"
+
+
+def test_move_to_path_honors_common_inbox_destination(tmp_env):
+    mover = Mover(
+        product_line_path=str(tmp_env["product_line"]),
+        log_path=str(tmp_env["log_file"]),
+        dry_run=False,
+    )
+    dest = tmp_env["product_line"] / "_common" / "_inbox" / tmp_env["src_file"].name
+
+    result = mover.move_to_path(
+        str(tmp_env["src_file"]),
+        str(dest),
+        "Apex",
+        "_common/_inbox",
+        source_rule="keyword:render",
+    )
+
+    assert result == str(dest)
+    assert dest.exists()
+    entry = json.loads(tmp_env["log_file"].read_text().strip())
+    assert entry["subfolder"] == "_common/_inbox"
+
+
+def test_move_to_path_rejects_destination_outside_product_line(tmp_env):
+    mover = Mover(
+        product_line_path=str(tmp_env["product_line"]),
+        log_path=str(tmp_env["log_file"]),
+        dry_run=False,
+    )
+    dest = tmp_env["tmp_path"] / "outside" / tmp_env["src_file"].name
+
+    result = mover.move_to_path(
+        str(tmp_env["src_file"]),
+        str(dest),
+        "Apex",
+        "_common/_inbox",
+    )
+
+    assert result is None
+    assert tmp_env["src_file"].exists()
+    assert not dest.exists()

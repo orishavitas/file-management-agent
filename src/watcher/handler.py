@@ -44,7 +44,7 @@ class DownloadsHandler(FileSystemEventHandler):
         time.sleep(0.5)
 
         try:
-            result = self.matcher.classify(path)
+            result = self.matcher.classify(path, product_line_path=self.settings.product_line_path)
         except Exception as exc:
             logger.error(f"Classifier error for {path}: {exc}")
             return
@@ -53,18 +53,9 @@ class DownloadsHandler(FileSystemEventHandler):
             logger.debug(f"Ignored: {Path(path).name}")
             return
 
-        dest_path = ""
-        if result.product and result.subfolder:
-            dest_path = str(
-                Path(self.settings.product_line_path)
-                / result.product
-                / result.subfolder
-                / Path(path).name
-            )
-
         self.queue.enqueue(
             source_path=path,
-            dest_path=dest_path,
+            dest_path=result.dest_path or "",
             product=result.product or "",
             subfolder=result.subfolder or "",
             confidence=result.confidence,
@@ -72,6 +63,14 @@ class DownloadsHandler(FileSystemEventHandler):
         )
         logger.info(
             f"Queued: {Path(path).name} → "
-            f"{result.product or 'UNMATCHED'}/{result.subfolder or '???'} "
+            f"{_display_dest(result.product, result.subfolder)} "
             f"({result.confidence})"
         )
+
+
+def _display_dest(product: str | None, subfolder: str | None) -> str:
+    if not product:
+        return "UNMATCHED/???"
+    if subfolder == "_common/_inbox":
+        return "_common/_inbox"
+    return f"{product}/{subfolder or '???'}"

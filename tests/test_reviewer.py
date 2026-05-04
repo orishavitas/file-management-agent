@@ -18,6 +18,7 @@ class FakeMover:
     def __init__(self, result: str | None = "/dest/file.pdf") -> None:
         self.result = result
         self.calls: list[tuple[str, str, str, str | None]] = []
+        self.path_calls: list[tuple[str, str, str, str, str | None]] = []
 
     def move(
         self,
@@ -27,6 +28,17 @@ class FakeMover:
         source_rule: str | None = None,
     ) -> str | None:
         self.calls.append((source_path, product, subfolder, source_rule))
+        return self.result
+
+    def move_to_path(
+        self,
+        source_path: str,
+        dest_path: str,
+        product: str,
+        subfolder: str,
+        source_rule: str | None = None,
+    ) -> str | None:
+        self.path_calls.append((source_path, dest_path, product, subfolder, source_rule))
         return self.result
 
 
@@ -140,3 +152,48 @@ def test_print_list_shows_learned_certainty(tmp_path, capsys):
     )
 
     assert "certainty=5" in capsys.readouterr().out
+
+
+def test_approve_item_uses_resolved_dest_path():
+    queue = FakeQueue()
+    mover = FakeMover()
+    item = {
+        "id": 10,
+        "source_path": "/tmp/apex_quote.pdf",
+        "dest_path": "/product-line/_common/_inbox/apex_quote.pdf",
+        "product": "Apex",
+        "subfolder": "_common/_inbox",
+        "confidence": "HIGH",
+        "source_rule": "keyword:quote",
+    }
+
+    reviewer._approve_items([item], queue, mover)
+
+    assert mover.path_calls == [
+        (
+            "/tmp/apex_quote.pdf",
+            "/product-line/_common/_inbox/apex_quote.pdf",
+            "Apex",
+            "_common/_inbox",
+            "keyword:quote",
+        )
+    ]
+    assert mover.calls == []
+    assert queue.executed == [10]
+
+
+def test_print_list_shows_common_inbox_destination(capsys):
+    reviewer._print_list(
+        [
+            {
+                "id": 11,
+                "source_path": "/tmp/apex_quote.pdf",
+                "product": "Apex",
+                "subfolder": "_common/_inbox",
+                "confidence": "HIGH",
+                "source_rule": "keyword:quote",
+            }
+        ]
+    )
+
+    assert "_common/_inbox/" in capsys.readouterr().out

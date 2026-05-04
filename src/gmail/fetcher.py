@@ -141,23 +141,17 @@ class GmailFetcher:
             local_path.write_bytes(data)
 
             # Classify and enqueue
-            result = self.matcher.classify(str(local_path))
+            result = self.matcher.classify(
+                str(local_path),
+                product_line_path=self.settings.product_line_path,
+            )
             if result is None:
                 local_path.unlink(missing_ok=True)
                 continue
 
-            dest_path = ""
-            if result.product and result.subfolder:
-                dest_path = str(
-                    Path(self.settings.product_line_path)
-                    / result.product
-                    / result.subfolder
-                    / filename
-                )
-
             self.queue.enqueue(
                 source_path=str(local_path),
-                dest_path=dest_path,
+                dest_path=result.dest_path or "",
                 product=result.product or "",
                 subfolder=result.subfolder or "",
                 confidence=result.confidence,
