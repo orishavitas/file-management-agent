@@ -4,6 +4,7 @@
 - Rewrote incoming-file routing so default approved moves land in `_common/_inbox` instead of product subfolders.
 - Added SKU-aware routing to existing SKU folders when a filename contains a SKU code and the subfolder rule is high confidence.
 - Updated watcher, Gmail sync, reviewer approval, mover execution, and integration tests to honor queued destination paths.
+- Added `scripts/typo_sweep.py`, a dry-run-first SOP cleanup helper for typo rewrites, bidi mark stripping, and trailing-whitespace normalization.
 
 ## 2026-05-03
 - Ignored local pytest scratch directories and generated egg-info metadata to keep future git status output focused on source changes.

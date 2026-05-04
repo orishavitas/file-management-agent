@@ -28,6 +28,7 @@ Updated by Ralph iterations. Records confirmed patterns and gotchas.
 - Persisting certainty in the queue is not worth the complexity until scoring moves earlier in the pipeline; display-time scoring is the accurate minimal path for the current review-only UX.
 - SOP validation is read-only: `audit --sop` reports violations to `reports/sop_audit_YYYY-MM-DD.md` and must not move, rename, or create product-line folders.
 - Default incoming-file routing is `_common/_inbox`; only route into a SKU folder when the filename contains a SKU code, exactly one existing SKU folder matches, and the matched subfolder rule is HIGH confidence.
+- `scripts/typo_sweep.py` is dry-run by default; live folder renames require explicit `--no-dry-run` and should only run against real Dropbox paths after human approval.
 
 ## Gotchas
 - This environment may not have `uv` or `pytest` installed even though repo instructions assume them; verification may be blocked unless the toolchain is installed.

@@ -3,7 +3,6 @@
 ## Active
 
 ### Sprint 2 - SOP Enforcement (Codex)
-- [ ] S2-T5: `scripts/typo_sweep.py` - dry-run only, no live Dropbox writes without approval
 - [ ] S2-T6: `src/reporter/monday_reporter.py` + `audit --sop --post-monday` flag
 
 ### Backlog
@@ -31,3 +30,4 @@
 - [x] Sprint 2 S2-T2: Added read-only SOP validator, `audit --sop`, combined SOP report, and validator tests.
 - [x] Sprint 2 S2-T3: Fixed Dropbox product-name mismatches in `filing-rules.yaml`.
 - [x] Sprint 2 S2-T4: Rewrote routing so default moves land in `_common/_inbox`, with SKU-folder routing only when filename SKU and subfolder are unambiguous.
+- [x] Sprint 2 S2-T5: Added `scripts/typo_sweep.py`, dry-run by default, with tmp_path-only tests for typo, bidi, and whitespace cleanup.

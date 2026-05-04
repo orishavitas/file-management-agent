@@ -1,6 +1,6 @@
 # Task State
 
-Current objective: Sprint 2 S2-T4 complete - default incoming files route to `_common/_inbox`, with SKU-specific routing only when safe.
+Current objective: Sprint 2 S2-T5 complete - typo sweep script is dry-run by default and tested only on tmp_path fixtures.
 
 Constraints:
 - Read `AGENTS.md`, `CLAUDE.md`, and this file before code changes.

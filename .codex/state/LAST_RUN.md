@@ -1,5 +1,32 @@
 # Last Run
 
+## 2026-05-04 - Sprint 2 S2-T5
+
+What changed:
+- Added `scripts/typo_sweep.py` for SOP typo rewrites, bidi mark stripping, and trailing-whitespace normalization.
+- The script defaults to dry-run; live renames require `--no-dry-run`.
+- Added `tests/test_typo_sweep.py` using only `tmp_path` fixtures.
+- Updated TODO, changelog, sprint doc, and AGENTS memory.
+
+Commands run:
+- `.\.venv\Scripts\python.exe -m pytest tests/test_typo_sweep.py -q`
+- `.\.venv\Scripts\python.exe -m ruff check scripts/typo_sweep.py tests/test_typo_sweep.py`
+- `.\.venv\Scripts\python.exe -m pytest tests/ -x -q`
+- `.\.venv\Scripts\python.exe -m mypy src/ agent.py --ignore-missing-imports`
+- `.\.venv\Scripts\python.exe -m ruff check src/ agent.py scripts/typo_sweep.py tests/test_typo_sweep.py`
+
+Result:
+- Typo sweep tests passed: 5 tests.
+- Full test suite passed: 81 tests.
+- Mypy passed.
+- Ruff passed.
+
+Remaining risk:
+- Live rename mode has only tmp_path coverage; it has not been run against the real Dropbox product line and should not be run there without explicit approval.
+
+Next safe step:
+- Sprint 2 S2-T6 Monday board violation reporter.
+
 ## 2026-05-04 - Sprint 2 S2-T4
 
 What changed:

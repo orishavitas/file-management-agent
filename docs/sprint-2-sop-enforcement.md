@@ -136,7 +136,7 @@ All quality gates must pass.
 
 ## S2-T5 — Typo sweep script (`scripts/typo_sweep.py`)
 **Assignee:** Codex
-**Status:** blocked (do NOT run against real Dropbox without human approval — dry-run only)
+**Status:** done (do NOT run against real Dropbox without human approval — dry-run only)
 **Effort:** small
 
 Create `scripts/typo_sweep.py`. This script reads `config/structure-sop.yaml` and applies `typo_rewrites` and `strip_chars` rules to the real product line folder, renaming folders in-place.
