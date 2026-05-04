@@ -1,0 +1,107 @@
+# Machine-checkable SOP for the product line folder structure.
+# Source of truth: docs/structure-analysis.md, Appendix - Concrete rule set.
+
+sop_version: 1
+
+template:
+  required_subfolders:
+    - Production
+    - Renderings
+    - _Assets
+    - _Docs
+    - _Pics n Movies
+    - _Press
+    - solid
+  template_seed_path: "_Project name_template/"
+
+naming:
+  sku_folder_regex: "^[A-Z][A-Za-z0-9 .,'/+\\-]+ \\([A-Z0-9_\\-]+\\)$"
+  forbidden_substrings:
+    - TEMP
+    - "not to use"
+    - "New folder"
+    - "New folder (2)"
+  allowed_status_suffixes:
+    - "(EOL)"
+    - "(CUSTOM)"
+    - "(OLD)"
+  strip_chars:
+    - "\u200e"
+    - "\u200f"
+  trim_trailing_whitespace: true
+
+typo_rewrites:
+  Grafics: Graphics
+  Tamplates: Templates
+  Competetores: Competitors
+  reserch: research
+  "kEY FILES": "Key Files"
+
+case_insensitive_matches:
+  - keyboard tray
+  - POWER MOVE
+  - Mac mini
+  - Mac studio
+
+product_line_aliases:
+  "MADA (temp)": MADA
+  "Cling": Cling-legacy
+  "Cling 2": Cling
+
+routing:
+  landing_zone: "<ProductLine>/_common/_inbox/"
+  global_unsorted: "_unsorted/"
+  sku_confidence_threshold: 0.85
+  product_line_confidence_threshold: 0.90
+
+ignored_files:
+  - desktop.ini
+  - Thumbs.db
+  - .DS_Store
+
+archive_targets:
+  status_suffixes:
+    - "(OLD)"
+  patterns:
+    - "*TEMP*"
+    - "wetransfer_*"
+    - "*-[0-9]{8}T[0-9]{6}Z-*"
+  archive_root: "_archive/"
+  deliveries_root: "_deliveries/"
+
+extension_routing:
+  "solid/_CAD dev/":
+    - .step
+    - .stp
+    - .sldprt
+    - .sldasm
+    - .x_t
+    - .igs
+    - .iges
+  "Renderings/":
+    - .ksp
+    - .bip
+  "_Pics n Movies/01/":
+    - .mp4
+    - .mov
+    - .heic
+
+filename_keyword_routing:
+  "_Docs/BOM/":
+    - BOM
+    - "bill of materials"
+  "_Docs/Quotes/":
+    - quote
+    - quotation
+    - qoute
+  "Production/Specs/":
+    - spec
+    - "spec sheet"
+    - datasheet
+  "_Press/Instructions/":
+    - instruction
+    - manual
+    - "user guide"
+  "_Assets/Brief _PRD/":
+    - PRD
+    - brief

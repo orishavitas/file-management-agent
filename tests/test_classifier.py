@@ -64,6 +64,21 @@ def test_bom_pdf_keyword_overrides_extension(matcher):
     assert result.confidence == "HIGH"
 
 
+@pytest.mark.parametrize(
+    "filename,expected_product",
+    [
+        ("10_port_200w_quote.pdf", "10 port - 200 watt"),
+        ("charge_station_lvsun_spec.pdf", "Charge station_LVSUN"),
+        ("idynamo_manual.pdf", "Table Stand IPAD Mini and Idynamo"),
+    ],
+)
+def test_corrected_dropbox_product_names_classify(matcher, filename, expected_product):
+    result = matcher.classify(f"/downloads/{filename}")
+    assert result is not None
+    assert result.product == expected_product
+    assert result.confidence == "HIGH"
+
+
 def test_dest_path_always_none(matcher):
     # dest_path is intentionally None from classifier — resolved by executor using product_line_path
     result = matcher.classify("/downloads/apex_render_v3.png")

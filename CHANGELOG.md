@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-05-03
+- Ignored local pytest scratch directories and generated egg-info metadata to keep future git status output focused on source changes.
+- Engrained deletion safety as a hard truth: deletion requires a verified backup and rollback point first.
+- Added repo-local Codex worker setup with safe `workspace-write` approvals, persistent `.codex/state/` handoff files, and PowerShell guard/handoff helpers.
+- Assimilated Legion Swarm/vault operating guidance into `AGENTS.md`, including autonomous scoped execution, vault ownership boundaries, and evidence-first completion expectations.
+- Renamed the 10-port, Charge station, and Table Stand product entries in `config/filing-rules.yaml` to match the real Dropbox folder names.
+- Added filing-rule and classifier regression coverage for the corrected product names.
+- Added a read-only SOP validator for machine-checkable product-line structure violations, plus `audit --sop` combined reporting and tests.
+
+## 2026-05-02
+- Added `config/structure-sop.yaml` as the machine-checkable Sprint 2 SOP rule set.
+- Captured the canonical 7-folder template, naming cleanup rules, product-line aliases, routing thresholds, archive targets, ignored files, and extension/keyword routing from `docs/structure-analysis.md`.
+
 ## 2026-04-30
 - Added `tests/test_integration.py` — 10 end-to-end integration tests covering Sprint 1 S1-T1 and S1-T2.
 - Tests exercise the full `watch → classify → enqueue → approve/redirect` pipeline using real filing rules and tmp_path isolation.

@@ -22,6 +22,20 @@ def test_all_products_have_required_fields():
         assert "folder_template" in product, f"Product {product.get('name')} missing folder_template"
 
 
+def test_product_names_match_dropbox_folders():
+    """S2-T3: canonical product names must match the real Dropbox folders."""
+    repo_root = Path(__file__).parents[1]
+    data = yaml.safe_load((repo_root / "config" / "filing-rules.yaml").read_text(encoding="utf-8"))
+    product_names = {product["name"] for product in data["products"]}
+
+    assert "10 port - 200 watt" in product_names
+    assert "Charge station_LVSUN" in product_names
+    assert "Table Stand IPAD Mini and Idynamo" in product_names
+    assert "10 port 200 watt" not in product_names
+    assert "Charge station LVSUN" not in product_names
+    assert "Table Stand IPAD Mini" not in product_names
+
+
 def test_keyword_rules_have_required_fields():
     """Test that all keyword rules have keywords, subfolder, and confidence."""
     repo_root = Path(__file__).parents[1]

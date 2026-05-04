@@ -22,6 +22,11 @@
 #
 # SUBFOLDER NAMES must match the actual folder names in Dropbox exactly.
 #
+# SPRINT 2 ROUTING NOTE:
+#   New product-line matches should land in `<Product>/_common/_inbox/`
+#   by default. Direct SKU/template filing should only happen when the
+#   router has enough SKU and subfolder certainty.
+#
 # TWO-TIER SCORING SYSTEM:
 #   confidence: HIGH/MEDIUM/LOW
 #     Human-set static rule quality. Describes how reliably this rule
@@ -130,14 +135,14 @@ products:
     type: product
     folder_template: minimal
 
-  - name: 10 port 200 watt
+  - name: 10 port - 200 watt
     aliases: [10 port, 10port, 200 watt, 200w, 10p 200w]
     sku_prefix: "10P"
     status: active
     type: product
     folder_template: standard
 
-  - name: Charge station LVSUN
+  - name: Charge station_LVSUN
     aliases: [charge station, lvsun, charge station lvsun]
     sku_prefix: LVCS
     status: active
@@ -165,7 +170,7 @@ products:
     type: product
     folder_template: minimal
 
-  - name: Table Stand IPAD Mini
+  - name: Table Stand IPAD Mini and Idynamo
     aliases: [table stand ipad mini, ipad mini stand, idynamo]
     sku_prefix: TSIM
     status: active

@@ -3,9 +3,6 @@
 ## Active
 
 ### Sprint 2 — SOP Enforcement (Codex)
-- [ ] S2-T1: Create `config/structure-sop.yaml` from Opus SOP appendix
-- [ ] S2-T2: `src/auditor/sop_validator.py` + `audit --sop` flag + tests (needs T1)
-- [ ] S2-T3: Fix product name mismatches in `filing-rules.yaml` (10 port, Charge station, Table Stand)
 - [ ] S2-T4: Routing rewrite — land files at `<Product>/_common/_inbox/` by default (needs T3)
 - [ ] S2-T5: `scripts/typo_sweep.py` — dry-run only, no live Dropbox writes without approval
 - [ ] S2-T6: `src/reporter/monday_reporter.py` + `audit --sop --post-monday` flag
@@ -17,6 +14,9 @@
 - [ ] Sprint 1 — S1-T4: Smoke-test `--dry-run` flag across all commands.
 
 ## Done
+- [x] Engrain deletion safety hard truth: backup and rollback point must precede any required deletion.
+- [x] Add safe low-friction Codex worker setup and discard full-access/Bash-only parts.
+- [x] Assimilate Legion Swarm and vault operating guidance into repo memory.
 - [x] Preserve `source_rule` in move execution logs so learning extraction can attribute successful moves correctly.
 - [x] Derive `learning.db` and `learned-rules.yaml` paths from `Settings` instead of string replacement.
 - [x] Wire review redirects into `LearningStore` so successful corrections populate `corrections` and adjust learned patterns.
@@ -28,3 +28,6 @@
 - [x] Establish repo-maintained memory/changelog/TODO/handoff conventions.
 - [x] Sprint 1 S1-T1: Integration test proves watch → classify → enqueue pipeline on 5 real product filenames.
 - [x] Sprint 1 S1-T2: Integration test proves review approve and redirect flows move files to correct subfolders and write log entries.
+- [x] Sprint 2 S2-T1: Created `config/structure-sop.yaml` from the governing SOP appendix.
+- [x] Sprint 2 S2-T2: Added read-only SOP validator, `audit --sop`, combined SOP report, and validator tests.
+- [x] Sprint 2 S2-T3: Fixed Dropbox product-name mismatches in `filing-rules.yaml`.

@@ -20,7 +20,7 @@ python -m ruff check src/ agent.py
 
 ## S2-T1 — Create `config/structure-sop.yaml`
 **Assignee:** Codex
-**Status:** ready
+**Status:** done
 **Effort:** small
 
 Create `config/structure-sop.yaml` by lifting the appendix rule block verbatim from `docs/structure-analysis.md` (Section "Appendix — Concrete rule set the agent can load") and expanding it with any missing fields.
@@ -44,7 +44,7 @@ Acceptance: file loads cleanly with `yaml.safe_load`, no parse errors.
 
 ## S2-T2 — SOP Validator (`src/auditor/sop_validator.py`)
 **Assignee:** Codex
-**Status:** ready (do S2-T1 first)
+**Status:** done
 **Effort:** medium
 
 Create `src/auditor/sop_validator.py`. This module walks the real product line directory and checks every machine-enforceable rule from the SOP. It must NOT move or rename anything — read-only.
@@ -88,7 +88,7 @@ Write tests in `tests/test_sop_validator.py` using tmp_path. Cover: file-at-root
 
 ## S2-T3 — Fix product name mismatches in `filing-rules.yaml`
 **Assignee:** Codex
-**Status:** ready
+**Status:** done
 **Effort:** small
 
 The real Dropbox folder names differ from `filing-rules.yaml` product names. Fix the mismatches so the mover builds correct destination paths.

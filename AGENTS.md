@@ -8,6 +8,15 @@ Updated by Ralph iterations. Records confirmed patterns and gotchas.
 - Maintain this `AGENTS.md` as durable memory: confirmed patterns, gotchas, and handoff-relevant decisions.
 - Produce a session handoff only when explicitly requested, using `docs/session-handoff.md` as the template and source of truth.
 - If `system/agent-instructions` or project vault guidance is present, load and follow it before making changes. Treat it as higher-priority local operating guidance than ad hoc repo notes.
+- Legion Swarm operating posture is active when the vault path is provided: read vault index/governance and repo-local hard truths first, then act autonomously inside the requested scope.
+- Treat the Legion vault as durable memory, not chat history; write back confirmed decisions or patterns to repo memory when allowed, and avoid Mapper-owned vault paths (`system/`, `projects/`, `raw/repos/`) unless explicitly acting as Mapper.
+- Prefer bounded execution over repeated clarification: if the task scope is clear, implement, verify, and report; if scope conflicts with hard truths or cannot be acceptance-checked, stop with a concrete blocker.
+- Evidence matters: for code work, use the narrowest relevant failing/green test loop available, then run the repo quality gate when practical before claiming completion.
+- Codex low-friction mode is repo-local and bounded: use `.codex/config.toml` with `workspace-write` and `on-request`; do not use full-access/no-approval mode on the host machine.
+- Use `.codex/state/TASK_STATE.md`, `.codex/state/LAST_RUN.md`, and `.codex/state/DECISIONS.md` as the handoff layer for long tasks or context-sensitive work.
+- Codex may inspect git status/diffs, edit in-scope repo files, run local tests/linters/formatters, and stage files only when requested; commits, pushes, force pushes, branch deletion, credential changes, and global config changes require explicit instruction.
+- Run `scripts/codex-guard.ps1` before handing a task to an interactive Codex worker and `scripts/codex-handoff.ps1` before stopping or transferring a partially completed task.
+- Hard truth: do not delete files or directories as a first move. If deletion is genuinely required, first create a backup and an explicit rollback point, verify both exist, then proceed only within the requested scope.
 
 ## Confirmed patterns
 - Queue items already persist `source_rule`; execution and logging must preserve it end-to-end or the learning core loses rule fidelity.
@@ -17,6 +26,7 @@ Updated by Ralph iterations. Records confirmed patterns and gotchas.
 - Gmail learning should fire once per message, before attachment iteration, or sender/label counts will be inflated by multi-attachment emails.
 - Mirror import summaries are only useful if unchanged entries are skipped; counting every valid row hides whether a human edit actually changed runtime state.
 - Persisting certainty in the queue is not worth the complexity until scoring moves earlier in the pipeline; display-time scoring is the accurate minimal path for the current review-only UX.
+- SOP validation is read-only: `audit --sop` reports violations to `reports/sop_audit_YYYY-MM-DD.md` and must not move, rename, or create product-line folders.
 
 ## Gotchas
 - This environment may not have `uv` or `pytest` installed even though repo instructions assume them; verification may be blocked unless the toolchain is installed.
@@ -24,3 +34,7 @@ Updated by Ralph iterations. Records confirmed patterns and gotchas.
 - No repo-local `system/agent-instructions` file or `vault` directory was found during the 2026-04-28 resume pass; if those live outside the repo, their path must be provided explicitly.
 - The repo passes checks in a local `.venv`, but the global shell still does not provide `uv`; use `.venv/bin/...` or install `uv` before assuming the documented commands work here.
 - `Settings.learning_db_path` and `Settings.learned_rules_path` derive from the parent directory of `db_path`, not from the queue filename stem; tests that expect separate learning state must change directories, not just filenames.
+- Legion Swarm currently expects `.agent-harness/inbox/` or explicit task packets in some flows, but this repo does not currently have `.agent-harness/inbox/`; direct user tasks should proceed under repo-local AGENTS/CLAUDE/TODO guidance.
+- The downloaded Codex kit was Bash-oriented; this repo keeps PowerShell helpers instead to avoid Windows path and shell compatibility friction.
+- Deletion safety applies even with full filesystem access: backup first, rollback point second, delete third.
+- Windows cannot reliably create test paths with trailing spaces through normal `Path.mkdir`; test trailing-whitespace detection at the validator name-check layer instead of relying on filesystem traversal.

@@ -78,15 +78,28 @@ def cmd_audit(args: argparse.Namespace) -> None:
     setup_logging()
 
     from src.auditor.scanner import Scanner
-    from src.auditor.reporter import generate_report
+    from src.auditor.reporter import generate_report, generate_sop_report
+    from src.auditor.sop_validator import SOPValidator
 
     rules_path = str(Path(__file__).parent / "config" / "filing-rules.yaml")
+    sop_path = str(Path(__file__).parent / "config" / "structure-sop.yaml")
     scanner = Scanner(
         product_line_path=settings.product_line_path,
         rules_path=rules_path,
     )
     results = scanner.scan()
-    report_path = generate_report(results)
+    include_sop = getattr(args, "sop", False)
+    if include_sop:
+        validator = SOPValidator(
+            product_line_path=settings.product_line_path,
+            sop_path=sop_path,
+        )
+        violations = validator.validate()
+        report_path = generate_sop_report(results, violations)
+    else:
+        violations = []
+        report_path = generate_report(results)
+
     logger.info(f"Audit complete. Report: {report_path}")
     print(f"\nAudit report: {report_path}")
 
@@ -98,6 +111,11 @@ def cmd_audit(args: argparse.Namespace) -> None:
             print(f"  {r['product']}: {len(r['missing'])} missing")
     else:
         print("All products compliant!")
+
+    if include_sop:
+        errors = [v for v in violations if v.severity == "error"]
+        warnings = [v for v in violations if v.severity == "warning"]
+        print(f"SOP violations: {len(errors)} errors, {len(warnings)} warnings")
 
 
 def cmd_sync(args: argparse.Namespace) -> None:
@@ -202,7 +220,8 @@ def main() -> None:
     subparsers.add_parser("review", help="Batch-approve pending file moves")
 
     # audit
-    subparsers.add_parser("audit", help="Audit folder structure against templates")
+    audit_parser = subparsers.add_parser("audit", help="Audit folder structure against templates")
+    audit_parser.add_argument("--sop", action="store_true", help="Include structure SOP validation")
 
     # sync
     sync_parser = subparsers.add_parser("sync", help="Sync attachments from an inbox source")
