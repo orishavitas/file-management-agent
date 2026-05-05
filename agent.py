@@ -182,7 +182,7 @@ def cmd_learn(args: argparse.Namespace) -> None:
 
     # Export mirror YAML
     out = export_to_yaml(store, settings.learned_rules_path)
-    print(f"Exported learned patterns → {out}")
+    print(f"Exported learned patterns -> {out}")
     print(f"Edit {out} to adjust certainty, then run: python agent.py learn --import")
 
 

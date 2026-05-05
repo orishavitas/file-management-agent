@@ -9,8 +9,8 @@
 - [ ] Gmail OAuth setup (S2-T1 from work plan) - requires browser flow from Shepard-Commander
 - [ ] Helm: run real Neon migration and smoke-test Google/GitHub/Vercel flows with production-like env vars.
 - [ ] If auto-approve or stored review tiers are added later, introduce a real queue `certainty` column and score items at enqueue time.
-- [ ] Sprint 1 - S1-T3: Smoke-test `python agent.py audit` against real product line folder.
-- [ ] Sprint 1 - S1-T4: Smoke-test `--dry-run` flag across all commands.
+- [x] Sprint 1 - S1-T3: Smoke-test `python agent.py audit` against real product line folder.
+- [x] Sprint 1 - S1-T4: Smoke-test `--dry-run` flag across all commands.
 
 ## Done
 - [x] Engrain deletion safety hard truth: backup and rollback point must precede any required deletion.

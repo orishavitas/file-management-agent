@@ -85,7 +85,7 @@ def _print_list(items: list[dict], learning_store: "LearningStore | None" = None
         src = Path(item["source_path"]).name
         dest = _display_destination(item)
         certainty = _certainty_text(item, learning_store)
-        print(f"[{i:>3}]  {src:<40} → {dest:<50} ({conf}{certainty})")
+        print(f"[{i:>3}]  {src:<40} -> {dest:<50} ({conf}{certainty})")
     print()
 
 
@@ -198,4 +198,4 @@ def _redirect_item(
             learning_store.update_pattern(product, subfolder, source_rule, correct=True)
 
     queue.mark_executed(item["id"])
-    print(f"Redirected: {Path(item['source_path']).name} → {product}/{subfolder}/")
+    print(f"Redirected: {Path(item['source_path']).name} -> {product}/{subfolder}/")

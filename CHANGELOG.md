@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-05-05 (2)
+- Smoke-tested `python agent.py audit` against real product line — reports 13 products with missing folders and 993 SOP errors / 181 warnings.
+- Smoke-tested `--dry-run` across watch, review, learn, and corrections — all commands respect the flag without errors.
+- Fixed `UnicodeEncodeError` on Windows cp1252 consoles: replaced `→` with `->` in `print()` calls in `agent.py` and `src/executor/reviewer.py` (loguru handles encoding separately and was unaffected).
+- Marked S1-T3 and S1-T4 done in TODO.
+
 ## 2026-05-05
 - Added the Helm dashboard as a root-level Next.js 15 App Router app with TypeScript, Tailwind, Auth.js, Drizzle/Neon, TanStack Query provider, Octokit, Vercel helpers, and lucide-based UI.
 - Added Helm database schema and initial SQL migration for users/auth tables, projects, sprints, tasks, todos, user integrations, and GitHub/Vercel snapshots.
