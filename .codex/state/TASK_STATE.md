@@ -1,6 +1,6 @@
 # Task State
 
-Current objective: Sprint 2 S2-T5 complete - typo sweep script is dry-run by default and tested only on tmp_path fixtures.
+Current objective: Helm dashboard MVP scaffold complete - root-level Next.js app added alongside the Python file-management agent.
 
 Constraints:
 - Read `AGENTS.md`, `CLAUDE.md`, and this file before code changes.
@@ -8,4 +8,4 @@ Constraints:
 - Stop for destructive actions, credentials, product decisions, unclear acceptance criteria, or unrelated dirty files that affect the task.
 
 Smallest safe next step:
-- Update this file with the active objective before starting a long-running task.
+- Run real Neon migrations with `DATABASE_URL_UNPOOLED`, configure Google/GitHub/Vercel env vars, then smoke-test auth, project CRUD, task/todo updates, and provider linking.

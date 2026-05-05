@@ -3,10 +3,11 @@
 ## Active
 
 ### Sprint 2 - SOP Enforcement (Codex)
-- [ ] S2-T6: `src/reporter/monday_reporter.py` + `audit --sop --post-monday` flag
+- No active Sprint 2 tasks.
 
 ### Backlog
 - [ ] Gmail OAuth setup (S2-T1 from work plan) - requires browser flow from Shepard-Commander
+- [ ] Helm: run real Neon migration and smoke-test Google/GitHub/Vercel flows with production-like env vars.
 - [ ] If auto-approve or stored review tiers are added later, introduce a real queue `certainty` column and score items at enqueue time.
 - [ ] Sprint 1 - S1-T3: Smoke-test `python agent.py audit` against real product line folder.
 - [ ] Sprint 1 - S1-T4: Smoke-test `--dry-run` flag across all commands.
@@ -31,3 +32,5 @@
 - [x] Sprint 2 S2-T3: Fixed Dropbox product-name mismatches in `filing-rules.yaml`.
 - [x] Sprint 2 S2-T4: Rewrote routing so default moves land in `_common/_inbox`, with SKU-folder routing only when filename SKU and subfolder are unambiguous.
 - [x] Sprint 2 S2-T5: Added `scripts/typo_sweep.py`, dry-run by default, with tmp_path-only tests for typo, bidi, and whitespace cleanup.
+- [x] Sprint 2 S2-T6: Added Monday SOP violation reporter and `audit --sop --post-monday` CLI wiring with mocked-call coverage.
+- [x] Scaffold Helm dashboard MVP with Next.js, Auth.js, Drizzle/Neon schema, local project core, GitHub/Vercel server integration surfaces, and compact dark UI.

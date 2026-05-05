@@ -17,3 +17,10 @@ __pycache__/
 pytest-tmp*/
 *.egg-info/
 .DS_Store
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+.codex/state/*.log
+helm-dev.*.log

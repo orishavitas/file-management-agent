@@ -15,6 +15,8 @@ Updated by Ralph iterations. Records confirmed patterns and gotchas.
 - Codex low-friction mode is repo-local and bounded: use `.codex/config.toml` with `workspace-write` and `on-request`; do not use full-access/no-approval mode on the host machine.
 - Use `.codex/state/TASK_STATE.md`, `.codex/state/LAST_RUN.md`, and `.codex/state/DECISIONS.md` as the handoff layer for long tasks or context-sensitive work.
 - Codex may inspect git status/diffs, edit in-scope repo files, run local tests/linters/formatters, and stage files only when requested; commits, pushes, force pushes, branch deletion, credential changes, and global config changes require explicit instruction.
+- Hard truth: once the user grants a command or command-prefix approval in this repo, treat that granted approval as reusable authorization for the same approved command shape and do not ask again unless the command is broader, destructive beyond the original scope, or the tooling requires a fresh approval prompt.
+- Hard truth: git requests are pre-authorized by default. Run non-destructive git commands without asking; for destructive git operations, first create and verify a backup or rollback point, then continue within the requested scope.
 - Run `scripts/codex-guard.ps1` before handing a task to an interactive Codex worker and `scripts/codex-handoff.ps1` before stopping or transferring a partially completed task.
 - Hard truth: do not delete files or directories as a first move. If deletion is genuinely required, first create a backup and an explicit rollback point, verify both exist, then proceed only within the requested scope.
 
@@ -29,6 +31,9 @@ Updated by Ralph iterations. Records confirmed patterns and gotchas.
 - SOP validation is read-only: `audit --sop` reports violations to `reports/sop_audit_YYYY-MM-DD.md` and must not move, rename, or create product-line folders.
 - Default incoming-file routing is `_common/_inbox`; only route into a SKU folder when the filename contains a SKU code, exactly one existing SKU folder matches, and the matched subfolder rule is HIGH confidence.
 - `scripts/typo_sweep.py` is dry-run by default; live folder renames require explicit `--no-dry-run` and should only run against real Dropbox paths after human approval.
+- Monday SOP reporting is a post-audit side effect: only `error` severity violations are candidates, dedupe searches must include the `[SOP]` item prefix and violation path, and tests must inject/mock MCP calls instead of touching the real board.
+- Helm dashboard coexists with the Python agent as a root-level Next.js app; keep its flat directories (`app/`, `components/`, `lib/`, `drizzle/`) and do not move it under `src/`.
+- Helm provider credentials must stay server-side: GitHub stores installation IDs, and Vercel tokens are encrypted with AES-256-GCM using `ENCRYPTION_KEY`.
 
 ## Gotchas
 - This environment may not have `uv` or `pytest` installed even though repo instructions assume them; verification may be blocked unless the toolchain is installed.
@@ -40,3 +45,5 @@ Updated by Ralph iterations. Records confirmed patterns and gotchas.
 - The downloaded Codex kit was Bash-oriented; this repo keeps PowerShell helpers instead to avoid Windows path and shell compatibility friction.
 - Deletion safety applies even with full filesystem access: backup first, rollback point second, delete third.
 - Windows cannot reliably create test paths with trailing spaces through normal `Path.mkdir`; test trailing-whitespace detection at the validator name-check layer instead of relying on filesystem traversal.
+- This sandbox may deny access to the default pytest temp directory and generated `--basetemp` directories; use an approved/elevated pytest run with an explicit temp path when tmp_path setup fails with `PermissionError`.
+- Helm linting is intentionally scoped to TypeScript app paths because repo-level `eslint .` can fail on old inaccessible Python pytest temp directories on Windows.

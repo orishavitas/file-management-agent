@@ -116,6 +116,11 @@ def cmd_audit(args: argparse.Namespace) -> None:
         errors = [v for v in violations if v.severity == "error"]
         warnings = [v for v in violations if v.severity == "warning"]
         print(f"SOP violations: {len(errors)} errors, {len(warnings)} warnings")
+        if getattr(args, "post_monday", False):
+            from src.reporter.monday_reporter import default_monday_reporter
+
+            result = default_monday_reporter().post_violations(violations)
+            print(f"Monday SOP items: {result.created} created, {result.skipped} skipped")
 
 
 def cmd_sync(args: argparse.Namespace) -> None:
@@ -222,6 +227,11 @@ def main() -> None:
     # audit
     audit_parser = subparsers.add_parser("audit", help="Audit folder structure against templates")
     audit_parser.add_argument("--sop", action="store_true", help="Include structure SOP validation")
+    audit_parser.add_argument(
+        "--post-monday",
+        action="store_true",
+        help="Post SOP error violations to the Monday board",
+    )
 
     # sync
     sync_parser = subparsers.add_parser("sync", help="Sync attachments from an inbox source")

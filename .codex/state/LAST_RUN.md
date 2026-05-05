@@ -1,5 +1,61 @@
 # Last Run
 
+## 2026-05-05 - Helm Dashboard MVP Scaffold
+
+What changed:
+- Added root-level Next.js 15 App Router scaffold with TypeScript, Tailwind, local shadcn-compatible UI primitives, Auth.js v5, Drizzle/Neon, TanStack Query provider, Octokit, Vercel helpers, and lucide icons.
+- Added Drizzle schema modules plus `drizzle/0000_helm_foundation.sql` for Auth.js tables, projects, sprints, tasks, todos, user integrations, GitHub repo snapshots, and Vercel deployment snapshots.
+- Added protected routes for `/`, `/projects/[id]`, `/settings`, and `/login`; Server Actions for project/sprint/task/todo/integration mutations; and route handlers for Auth.js, GitHub install/callback/repos, and Vercel projects.
+- Added AES-256-GCM Vercel token encryption, server-side GitHub App installation client, server-side Vercel client, development Auth.js fallback secret, `.env.example` Helm vars, README pointers, and `docs/helm-dashboard.md`.
+
+Commands run:
+- `corepack pnpm install` (elevated because Corepack needed AppData/network access)
+- `corepack pnpm typecheck`
+- `corepack pnpm lint`
+- `corepack pnpm build` (elevated because sandbox blocked Next worker spawn with `EPERM`)
+- Started `corepack pnpm dev --hostname 127.0.0.1 --port 3000` in the background and checked `/login`.
+
+Result:
+- TypeScript passed.
+- ESLint passed on the scoped Helm TypeScript surface.
+- Next production build passed and generated routes for dashboard, project detail, settings, login, auth, GitHub, and Vercel endpoints.
+- Local dev server is running at `http://127.0.0.1:3000`; `/login` returned `200 OK`.
+
+Remaining risk:
+- Live database migrations were not run because no Neon connection is configured for this task.
+- Google OAuth, GitHub App install/callback, and Vercel token flows have build/type coverage only; they still need live env-var smoke tests.
+- Existing unrelated dirty files from the Python agent worktree were preserved.
+
+Next safe step:
+- Configure Helm env vars, run `corepack pnpm db:migrate`, then smoke-test auth, project CRUD, task/todo updates, GitHub linking, and Vercel linking locally.
+
+## 2026-05-04 - Sprint 2 S2-T6
+
+What changed:
+- Added `src/reporter/monday_reporter.py` with Monday payload building, error-only posting, and dedupe-by-path behavior through injectable MCP callables.
+- Added `audit --sop --post-monday` CLI wiring and summary output.
+- Added `tests/test_monday_reporter.py` for payload construction, severity filtering, dedupe skipping, and CLI reporter invocation.
+- Updated TODO, changelog, sprint doc, and AGENTS memory.
+
+Commands run:
+- `.\.venv\Scripts\python.exe -m pytest tests/test_monday_reporter.py tests/test_sop_validator.py -q --basetemp C:\tmp\pytest-s2t6` (elevated because sandbox tmp_path setup was denied)
+- `.\.venv\Scripts\python.exe -m ruff check src/reporter/monday_reporter.py tests/test_monday_reporter.py agent.py`
+- `.\.venv\Scripts\python.exe -m mypy src/ agent.py --ignore-missing-imports`
+- `.\.venv\Scripts\python.exe -m pytest tests/ -x -q --basetemp C:\tmp\pytest-s2t6-full` (elevated because sandbox tmp_path setup was denied)
+
+Result:
+- Focused Monday/SOP tests passed: 10 tests.
+- Full test suite passed: 85 tests.
+- Mypy passed.
+- Ruff passed.
+
+Remaining risk:
+- The actual Claude/Monday MCP functions are not available inside this Python runtime, so the reporter is injectable and fully covered with mocks but has not posted to the real Monday board.
+- A generated `.pytest-tmp-s2t6` directory in the repo could not be removed due to Windows permission denial, even after escalation.
+
+Next safe step:
+- Pick the next backlog task or provide/confirm the runtime binding for real Monday MCP calls before using `audit --sop --post-monday` live.
+
 ## 2026-05-04 - Sprint 2 S2-T5
 
 What changed:

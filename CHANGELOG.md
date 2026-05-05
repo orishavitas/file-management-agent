@@ -1,6 +1,16 @@
 # Changelog
 
+## 2026-05-05
+- Added the Helm dashboard as a root-level Next.js 15 App Router app with TypeScript, Tailwind, Auth.js, Drizzle/Neon, TanStack Query provider, Octokit, Vercel helpers, and lucide-based UI.
+- Added Helm database schema and initial SQL migration for users/auth tables, projects, sprints, tasks, todos, user integrations, and GitHub/Vercel snapshots.
+- Added protected dashboard, project detail, settings, login, Server Actions, provider route handlers, AES-256-GCM token encryption, and scoped Helm verification scripts.
+- Added a development-only Auth.js fallback secret so local scaffolding can boot before production secrets are configured.
+- Documented Helm setup and environment expectations in `docs/helm-dashboard.md`.
+
 ## 2026-05-04
+- Engrained repo-local authorization guidance: once a command shape is approved, reuse that approval without asking again unless scope broadens, becomes newly destructive, or tooling requires a fresh prompt.
+- Added a Monday SOP violation reporter that posts error-severity audit findings through injectable MCP search/create calls.
+- Added `audit --sop --post-monday` CLI wiring and mocked-call tests for payload construction, deduplication, and posting summary output.
 - Rewrote incoming-file routing so default approved moves land in `_common/_inbox` instead of product subfolders.
 - Added SKU-aware routing to existing SKU folders when a filename contains a SKU code and the subfolder rule is high confidence.
 - Updated watcher, Gmail sync, reviewer approval, mover execution, and integration tests to honor queued destination paths.

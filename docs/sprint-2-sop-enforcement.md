@@ -166,7 +166,7 @@ Quality gates must pass. Do NOT commit a run against real Dropbox paths — only
 
 ## S2-T6 — Monday board violation reporter (`src/reporter/monday_reporter.py`)
 **Assignee:** Codex
-**Status:** ready
+**Status:** done
 **Effort:** medium
 
 Create `src/reporter/monday_reporter.py`. After an SOP audit, this module posts each `error`-severity violation as a Monday.com item to the board.
