@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-05-06
+- Fixed SOP validator false positives: `TEMP` forbidden-substring now uses word-boundary matching so filenames containing "template" no longer trigger errors.
+- Added `ignored_product_dirs` to `config/structure-sop.yaml` for shared utility folders (`_Drawings`, `_Docs & Tamplates`, `Accessories`, etc.) that are not product folders and should not be SOP-validated.
+- Updated `SOPValidator` to load and honor `ignored_product_dirs` — validator now skips those directories entirely.
+- Audit noise reduced: 993 errors → 253 errors, 181 warnings → 27 warnings; remaining 101 are auto-fixable (typos, Key Files casing, bidi marks), 150 are genuine manual-review items (New folder junk, dump files).
+
 ## 2026-05-05 (2)
 - Smoke-tested `python agent.py audit` against real product line — reports 13 products with missing folders and 993 SOP errors / 181 warnings.
 - Smoke-tested `--dry-run` across watch, review, learn, and corrections — all commands respect the flag without errors.

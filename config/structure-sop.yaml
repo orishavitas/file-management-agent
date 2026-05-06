@@ -3,6 +3,25 @@
 
 sop_version: 1
 
+# Shared utility folders at the product-line root — not product folders, skip all validation.
+ignored_product_dirs:
+  - _Competetores_reserch
+  - _Docs & Tamplates
+  - _Drawings
+  - _Instruction Manuals
+  - _Keyshot Master Files
+  - _Products BOM
+  - _Project name_template
+  - Accessories
+  - Stands
+  - Tablets
+  - customized for companies
+  - keyboard tray
+  - Ledges
+  - MADA
+  - Verifone
+  - Solution overview renders
+
 template:
   required_subfolders:
     - Production

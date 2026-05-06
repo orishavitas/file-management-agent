@@ -26,11 +26,17 @@ class SOPValidator:
 
         naming = self._sop.get("naming", {})
         self._sku_folder_re = re.compile(str(naming.get("sku_folder_regex", r"$^")))
-        self._forbidden_substrings = [str(s) for s in naming.get("forbidden_substrings", [])]
+        # Single-word tokens use word-boundary matching to avoid false positives
+        # (e.g. "TEMP" must not match inside "template").
+        self._forbidden_patterns = [
+            (re.compile(rf"\b{re.escape(s)}\b", re.IGNORECASE) if " " not in s else None, str(s))
+            for s in naming.get("forbidden_substrings", [])
+        ]
         self._strip_chars = [str(s) for s in naming.get("strip_chars", [])]
         self._typo_rewrites = {str(k): str(v) for k, v in self._sop.get("typo_rewrites", {}).items()}
         self._required_subfolders = [str(s) for s in self._sop.get("template", {}).get("required_subfolders", [])]
         self._ignored_files = {str(s) for s in self._sop.get("ignored_files", [])}
+        self._ignored_product_dirs = {str(s) for s in self._sop.get("ignored_product_dirs", [])}
         self._dump_patterns = [
             re.compile(r"^wetransfer_.*", re.IGNORECASE),
             re.compile(r".*-[0-9]{8}T[0-9]{6}Z-.*", re.IGNORECASE),
@@ -42,7 +48,7 @@ class SOPValidator:
             return violations
 
         for product_dir in sorted(self.product_line.iterdir(), key=lambda p: p.name.lower()):
-            if not product_dir.is_dir() or product_dir.name.startswith(".") or product_dir.name == "_common":
+            if not product_dir.is_dir() or product_dir.name.startswith(".") or product_dir.name in self._ignored_product_dirs:
                 continue
 
             product = product_dir.name
@@ -122,14 +128,15 @@ class SOPValidator:
         name = named_path.name
         violations: list[Violation] = []
 
-        for forbidden in self._forbidden_substrings:
-            if forbidden.lower() in name.lower():
+        for pattern, label in self._forbidden_patterns:
+            matched = pattern.search(name) if pattern else label.lower() in name.lower()
+            if matched:
                 violations.append(self._violation(
                     "error",
                     product,
                     report_path,
                     "forbidden-substring",
-                    f"Name contains forbidden substring '{forbidden}'.",
+                    f"Name contains forbidden substring '{label}'.",
                     False,
                 ))
 
