@@ -1,7 +1,7 @@
-# Graph Report - C:\Users\OriShavit\Documents\GitHub\file-management-agent  (2026-05-06)
+# Graph Report - C:\Users\OriShavit\Documents\GitHub\file-management-agent  (2026-05-26)
 
 ## Corpus Check
-- 105 files · ~106,998 words
+- 105 files · ~125,510 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary

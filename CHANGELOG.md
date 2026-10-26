@@ -1,5 +1,40 @@
 # Changelog
 
+## 2026-07-21
+- Corrected course after the previous session's proposal used the wrong reference structure (a review-deck reinterpretation, not the user's own hand-built tree). Re-read the real base tree at `Dropbox/Product Team/product line_23.10.19/New folder structure concpet  - base tree` directly and rebuilt everything against its actual lane names: `Development` (Cad files, External References, Research), `Documents` (Incoming: MRD/QA documentation/Quotes, Internal, Outgoing: Instructions/PRD/Product Brief/Spec Sheet), `Media` (Incoming/Internal), `Presentations` (Client/Internal), `Production` (BOM, Production Files, Production QA Tests, Production Graphics, Spec Sheet), `Rendering` (Keyshot Files, Rendering Graphics, Renders).
+- Rewrote `config/filing-rules.yaml` a second time against the corrected real base tree — full cutover of every `subfolder:` value, `folder_templates.standard`/`minimal`, product list (added BrandMe V2, Double Base Plate, Light Kit, Printer Tray), and ignore patterns. Typos in the live base tree corrected in the rules file per TODO.md (`Exterenal Refrences` -> External References, `Prodoction Files` -> Production Files, `Rendering Gprahics` -> Rendering Graphics).
+- Updated 8 test assertions across `tests/test_classifier.py`, `tests/test_auditor.py`, `tests/test_integration.py` that hardcoded old subfolder path strings — mechanical updates to match the intentional cutover, not logic changes. Full suite (85 tests), mypy, and ruff all pass clean.
+- Confirmed with the user: SKU 01 and SKU 02 in the base tree are identical placeholder representatives — SKU 02's thinner listing was simply never fleshed out a second time, not a designed difference. Resolves the last blocking item from the 2026-07-20 TODO. Every SKU-level product gets the full 6-lane shape uniformly.
+- Ran a 6-gate POC restructure (rules updated -> scan/gap-analysis -> user approval -> apply -> verify -> summary) against the real BrandMe V2 (140BW) test folder in Dropbox, acting as the file-management agent for this one session:
+  - Delegated the exhaustive 1,517-file scan and gap analysis to a subagent (kept main context clean); built a designed HTML approval artifact (before/after trees per product, filterable flagged-items table, structural-gap list) for Gate 3 review.
+  - User approved proceeding with all ambiguous items parked in review rather than guessed.
+  - Took a full 13GB backup copy (`Stands/_BACKUP_brandme V2 (140BW) - test folder_2026-07-20/`) before any move, and dry-ran the apply script three times against sandbox copies to find and fix bugs (a missing `Production/*` REV-batch lane rule, junk/archive files being moved before their redirect logic could see them due to pipeline ordering, and archive filename collisions across REV batches) before touching the real folder.
+  - Applied the restructure: 1,464 files moved cleanly into the new 6-lane structure across 4 products (the main stand renamed from `Brandme` to `BrandMe V2 (140BW)`, plus Double Base Plate, Light Kit, Printer Tray), 53 items flagged and routed to `_move_after_owner_review/` or `_common/_inbox/` untouched, 0 errors.
+  - Verified Gate 5 by indexing every file in the backup and the restructured live folder by (filename, byte size) and diffing — confirmed zero files lost; the only "differences" were 9 archive files intentionally renamed with a source-batch prefix to avoid same-name collisions across different REV folders (e.g. two `150B-W-REV-C.zip` from different batches).
+
+## 2026-07-20
+- Reviewed the user's hand-built base-tree folder-structure concept (`Dropbox/Product Team/product line_23.10.19/New folder structure concpet - base tree`) against the live v1 five-lane proposal already in `docs/filing-system-architecture-review*.html`.
+- Flagged base-tree issues for correction: typos (`Exterenal Refrences`, `Prodoction Files`, `Rendering Gprahics`), casing drift on `presentations`, and an unresolved lane-depth mismatch between family SKU 01 and SKU 02.
+- Confirmed with the user: the new `Product = Family / standalone / standalone + accessories` fork is intentional, and tied accessories get the complete five-lane structure, not a lightweight subset.
+- Published three Claude Artifacts (not committed to the repo — hosted separately): a v1->v2 evolution deck, an interactive live now/after simulation reading real folder contents from BrandMe V2 (140B), LIFT SWIFT (160B), and Apex, and a combined single-page deck merging both for a department-head review meeting, closing on open questions meant to seed a standing SOP think-tank.
+- Fixed a bug in the interactive simulation where clicking a folder row failed to collapse its children: the JS added a `collapsed-hidden` class to `<li>` elements but the CSS rule only matched `.node.collapsed-hidden` (a sibling `<div>`); changed the selector to `li.collapsed-hidden` and added `stopPropagation()` so collapsing a nested folder no longer also toggles its ancestors.
+- Fixed a second bug when merging the two decks into one page: a leftover `overflow-x:hidden` on `html, body` (carried over from the evolution deck's styles) suppressed the whole page's vertical scroll inside the artifact's sandboxed iframe; removed it since per-component horizontal overflow (tables, trees, TOC bar) was already handled locally.
+
+## 2026-05-25
+- Added `docs/missing-bom-pdfs-report.html`, a read-only audit report for missing same-stem `M_*.pdf` BOM/manufacturing exports under the Dropbox product-line root.
+
+## 2026-05-24
+- Added `docs/filing-system-architecture-review-live-simulation.html`, a duplicate of the filing-system architecture review with a new live simulation section based on the requested real Dropbox folders.
+- The simulation covers Rise, BrandMe V2, 3-Dots, Apex, and POWER MOVE examples with before/after trees, safety tags, and owner-review notes while preserving the original HTML report unchanged.
+
+## 2026-05-14
+- Added `docs/llm-context-pack.md`, a portable LLM briefing packet that reviews the repo baseline files, current completion state, open work, safety rules, and recommended next sequence.
+- Added `docs/filing-system-architecture-review.html`, a Compulocks design-system styled synthesis of the Claude/Opus filing-structure SOP, latest SOP audit evidence, current agent architecture, problem map, and optimization proposal sequence.
+- Extended the filing-system review with live empty-folder frequency analysis, current structure visualization, and a five-lane streamlined folder proposal.
+- Added a graphical optimization contribution section showing how each proposal reduces navigation noise, wrong-SKU risk, manual triage load, and root-level ambiguity.
+- Added a section 05 toggle between the existing structure cards and an architecture-style hierarchical chart for the new proposed folder structure.
+- Added concrete Apex and BrandMe V2 current-vs-proposed folder examples to the filing-system review, including live folder metrics and before/after ASCII trees.
+
 ## 2026-05-06
 - Fixed SOP validator false positives: `TEMP` forbidden-substring now uses word-boundary matching so filenames containing "template" no longer trigger errors.
 - Added `ignored_product_dirs` to `config/structure-sop.yaml` for shared utility folders (`_Drawings`, `_Docs & Tamplates`, `Accessories`, etc.) that are not product folders and should not be SOP-validated.

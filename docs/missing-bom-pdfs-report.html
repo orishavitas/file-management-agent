@@ -1,0 +1,1947 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Missing M_ BOM PDF Findings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand:#1D1F4A;
+      --brand-2:#243469;
+      --green:#009966;
+      --green-soft:rgba(0,153,102,.11);
+      --amber:#B86F00;
+      --amber-soft:rgba(184,111,0,.12);
+      --red:#B3261E;
+      --red-soft:rgba(179,38,30,.10);
+      --ink:#191A2A;
+      --muted:#5C5E70;
+      --faint:#888A99;
+      --line:#E4E6EE;
+      --panel:#FFFFFF;
+      --bg:#FAFAFD;
+      --soft:#F1F3F8;
+      --radius:14px;
+      --shadow:0 8px 28px rgba(29,31,74,.10);
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:"Barlow","Segoe UI",sans-serif; font-size:14px; line-height:1.5; }
+    .top { background:var(--brand); color:#fff; padding:18px 36px; border-bottom:4px solid var(--green); display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    .top strong { font-family:"Barlow Condensed","Segoe UI Condensed",sans-serif; font-size:20px; letter-spacing:.04em; text-transform:uppercase; }
+    .top span { color:rgba(255,255,255,.72); font-size:12px; font-weight:600; }
+    .hero { background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#fff; padding:42px 36px 38px; }
+    .hero-inner { max-width:1180px; margin:0 auto; }
+    .eyebrow { color:#35C58C; font-weight:800; font-size:12px; letter-spacing:.10em; text-transform:uppercase; margin-bottom:8px; }
+    h1 { font-family:"Barlow Condensed","Segoe UI Condensed",sans-serif; font-size:54px; line-height:.96; margin:0; letter-spacing:0; max-width:820px; }
+    .hero p { color:rgba(255,255,255,.78); font-size:17px; max-width:900px; margin:14px 0 0; }
+    main { max-width:1220px; margin:0 auto; padding:28px 36px 56px; }
+    .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:18px; }
+    .stat, .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 1px 2px rgba(29,31,74,.05); min-width:0; }
+    .stat { padding:18px; }
+    .stat strong { display:block; font-family:"Barlow Condensed","Segoe UI Condensed",sans-serif; color:var(--brand); font-size:36px; line-height:1; }
+    .stat span { display:block; color:var(--muted); margin-top:6px; font-size:13px; }
+    .card { overflow:hidden; margin-top:18px; }
+    .card header { padding:16px 18px; background:var(--soft); border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+    .card h2 { margin:0; color:var(--brand); font-family:"Barlow Condensed","Segoe UI Condensed",sans-serif; font-size:30px; line-height:1; }
+    .card .body { padding:18px; }
+    code { font-family:"Cascadia Mono","Consolas",monospace; font-size:.92em; background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:1px 6px; }
+    .note { border:1px solid rgba(29,31,74,.12); background:rgba(29,31,74,.055); border-radius:10px; padding:13px 14px; color:var(--muted); }
+    .note strong { color:var(--brand); display:block; margin-bottom:3px; }
+    .mini-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+    .mini { border:1px solid var(--line); border-radius:10px; background:var(--red-soft); padding:12px; min-width:0; }
+    .mini.subtle { background:var(--soft); }
+    .mini strong { display:block; color:var(--brand); font-size:24px; line-height:1; }
+    .mini span { display:block; color:var(--muted); font-size:12px; margin-top:5px; overflow-wrap:anywhere; }
+    .table-wrap { overflow:auto; border:1px solid var(--line); border-radius:12px; }
+    table { width:100%; border-collapse:collapse; min-width:980px; background:#fff; }
+    th, td { padding:9px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { position:sticky; top:0; background:var(--brand); color:#fff; font-size:12px; letter-spacing:.05em; text-transform:uppercase; z-index:1; }
+    td { color:var(--ink); font-size:13px; }
+    td.path { color:var(--muted); font-family:"Cascadia Mono","Consolas",monospace; font-size:12px; overflow-wrap:anywhere; }
+    tr.hot td { background:rgba(179,38,30,.035); }
+    tr.review td { background:rgba(184,111,0,.045); }
+    .badge { display:inline-block; white-space:nowrap; border-radius:999px; padding:4px 8px; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; }
+    .badge.hot, .badge.normal { color:var(--red); background:var(--red-soft); border:1px solid rgba(179,38,30,.18); }
+    .badge.review { color:var(--amber); background:var(--amber-soft); border:1px solid rgba(184,111,0,.20); }
+    .footer { margin-top:24px; color:var(--faint); font-size:12px; border-top:1px solid var(--line); padding-top:14px; }
+    @media (max-width:900px) { .stats, .mini-grid { grid-template-columns:1fr 1fr; } h1 { font-size:40px; } .top, .hero, main { padding-left:20px; padding-right:20px; } }
+    @media (max-width:560px) { .stats, .mini-grid { grid-template-columns:1fr; } h1 { font-size:34px; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <strong>Missing BOM PDF Findings</strong>
+    <span>Generated 2026-05-25 from local Dropbox product-line scan</span>
+  </header>
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">M_ manufacturing PDF audit</div>
+      <h1>Missing M_*.pdf exports under the product-line tree</h1>
+      <p>This report scans only <code>C:\Users\OriShavit\Dropbox\Product Team\product line_23.10.19</code>. A missing item means an <code>M_*</code> CAD or drawing source file exists, but no same-stem <code>.pdf</code> was found anywhere under that root.</p>
+    </div>
+  </section>
+  <main>
+    <section class="stats">
+      <div class="stat"><strong>921</strong><span>Total files beginning with <code>M_</code>.</span></div>
+      <div class="stat"><strong>355</strong><span>Existing <code>M_*.pdf</code> files found.</span></div>
+      <div class="stat"><strong>540</strong><span><code>M_*</code> CAD/drawing source files checked.</span></div>
+      <div class="stat"><strong>202</strong><span>Unique missing PDF findings.</span></div>
+    </section>
+
+    <section class="card">
+      <header><h2>How To Read This</h2></header>
+      <div class="body">
+        <div class="note"><strong>Matching rule</strong>For each file named <code>M_*</code> with a CAD/drawing extension (<code>.dwg, .dxf, .iges, .igs, .sldasm, .slddrw, .sldprt, .step, .stp, .x_t</code>), the scan expected a PDF with the same stem, for example <code>M_11GAPX-B_B.step</code> expects <code>M_11GAPX-B_B.pdf</code>. The match is case-insensitive and global across the requested root, not limited to the same folder.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <header><h2>Findings By Top Folder</h2></header>
+      <div class="body"><div class="mini-grid"><div class="mini"><strong>91</strong><span>Apex</span></div><div class="mini"><strong>89</strong><span>APEX for testing</span></div><div class="mini"><strong>6</strong><span>Apex - Copy</span></div><div class="mini"><strong>6</strong><span>Tabit</span></div><div class="mini"><strong>5</strong><span>Universal EMV bracket</span></div><div class="mini"><strong>4</strong><span>apex-swell-bumper</span></div><div class="mini"><strong>1</strong><span>customized for companies</span></div></div></div>
+    </section>
+
+    <section class="card">
+      <header><h2>Source Extensions Behind Missing PDFs</h2></header>
+      <div class="body"><div class="mini-grid"><div class="mini subtle"><strong>107</strong><span>.step</span></div><div class="mini subtle"><strong>76</strong><span>.sldasm</span></div><div class="mini subtle"><strong>18</strong><span>.slddrw</span></div><div class="mini subtle"><strong>11</strong><span>.sldprt</span></div><div class="mini subtle"><strong>6</strong><span>.x_t</span></div></div></div>
+    </section>
+
+    <section class="card">
+      <header><h2>Missing BOM PDF List</h2><span>202 findings</span></header>
+      <div class="body">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Expected PDF</th><th>Top folder</th><th>Source directory</th><th>Source ext</th><th>Source file sample</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+          <tr class="hot">
+            <td>1</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX Galaxy Tab A9 Plus, 11GAPX9-B</td>
+            <td>.sldasm</td>
+            <td class="path">M_11GAPX9-B_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>2</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX Galaxy Tab A9 Plus, 11GAPX9-B\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11GAPX9-B_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>3</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 11, 11PAPX4-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_11PAPX4-C_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>4</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 11, 11PAPX4-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11PAPX4-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>5</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 13, 13PAPX4-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_13PAPX4-C_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>6</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 13, 13PAPX4-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_13PAPX4-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>7</td>
+            <td><code>M_11APX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\11APX</td>
+            <td>.step</td>
+            <td class="path">M_11APX-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>8</td>
+            <td><code>M_11GAPX-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\11GAPX</td>
+            <td>.step</td>
+            <td class="path">M_11GAPX-B_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>9</td>
+            <td><code>M_11PAPX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\11PAPX</td>
+            <td>.step</td>
+            <td class="path">M_11PAPX-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>10</td>
+            <td><code>M_13APX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\13APX</td>
+            <td>.step</td>
+            <td class="path">M_13APX-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>11</td>
+            <td><code>M_13PAPX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\13PAPX</td>
+            <td>.step</td>
+            <td class="path">M_13PAPX-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>12</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX Galaxy Tab A9 Plus, 11GAPX9-B</td>
+            <td>.sldasm</td>
+            <td class="path">M_11GAPX9-B_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>13</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX Galaxy Tab A9 Plus, 11GAPX9-B\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11GAPX9-B_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>14</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 11, 11PAPX4-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_11PAPX4-C_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>15</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 11, 11PAPX4-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11PAPX4-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>16</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 13, 13PAPX4-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_13PAPX4-C_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>17</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 13, 13PAPX4-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_13PAPX4-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>18</td>
+            <td><code>M_209IAPX-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\209IAPX</td>
+            <td>.step</td>
+            <td class="path">M_209IAPX-B_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>19</td>
+            <td><code>M_209SWL-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\209SWL</td>
+            <td>.step</td>
+            <td class="path">M_209SWL-B_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>20</td>
+            <td><code>M_209IAPX-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\prodvtion files\2025-01-07 APEX iPad 10.9, 209IAPX-B</td>
+            <td>.sldasm</td>
+            <td class="path">M_209IAPX-B_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>21</td>
+            <td><code>M_209IAPX-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\prodvtion files\2025-01-07 APEX iPad 10.9, 209IAPX-B\209IAPX-B</td>
+            <td>.step</td>
+            <td class="path">M_209IAPX-B_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>22</td>
+            <td><code>M_209SWL-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\prodvtion files\2025-01-07 SWELL iPad 10.9, 209SWL-B</td>
+            <td>.sldasm</td>
+            <td class="path">M_209SWL-B_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>23</td>
+            <td><code>M_209SWL-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\prodvtion files\2025-01-07 SWELL iPad 10.9, 209SWL-B\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_209SWL-B_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>24</td>
+            <td><code>M_11APX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\prodvtion files\2025-01-08 APEX iPad Air 11, 11APX-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_11APX-C_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>25</td>
+            <td><code>M_11APX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\prodvtion files\2025-01-08 APEX iPad Air 11, 11APX-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11APX-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>26</td>
+            <td><code>M_13APX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\prodvtion files\2025-01-08 APEX iPad Air 13, 13APX-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_13APX-C_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>27</td>
+            <td><code>M_13APX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\prodvtion files\2025-01-08 APEX iPad Air 13, 13APX-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_13APX-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>28</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\prodvtion files\2025-01-19 APEX Galaxy Tab A9 Plus, 11GAPX9-B</td>
+            <td>.sldasm</td>
+            <td class="path">M_11GAPX9-B_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>29</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\prodvtion files\2025-01-19 APEX Galaxy Tab A9 Plus, 11GAPX9-B\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11GAPX9-B_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>30</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\prodvtion files\2025-01-19 APEX iPad Pro 11, 11PAPX4-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_11PAPX4-C_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>31</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\prodvtion files\2025-01-19 APEX iPad Pro 11, 11PAPX4-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11PAPX4-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>32</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\prodvtion files\2025-01-19 APEX iPad Pro 13, 13PAPX4-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_13PAPX4-C_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>33</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_01 - common files\front face protoype files\prodvtion files\2025-01-19 APEX iPad Pro 13, 13PAPX4-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_13PAPX4-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>34</td>
+            <td><code>M_11PAPX-C-quad bumper-85508.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_Development models</td>
+            <td>.x_t</td>
+            <td class="path">M_11PAPX-C-quad bumper-85508.x_t</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>35</td>
+            <td><code>M_11PAPX-C-single-bumper.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\_Development models</td>
+            <td>.x_t</td>
+            <td class="path">M_11PAPX-C-single-bumper.x_t</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>36</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex galaxy tab A9 plus 2023 (11GAPX9B)\Production\02 - REV B - veronica</td>
+            <td>.step</td>
+            <td class="path">M_11GAPX9-B_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>37</td>
+            <td><code>M_11GAPX-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex galaxy tab A9 plus 2023 (11GAPX9B)\solid\_CAD dev\02 - 2024-11-07 APEX Galaxy Tab A9 Plus, 11GAPX-B</td>
+            <td>.sldasm</td>
+            <td class="path">M_11GAPX-B_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>38</td>
+            <td><code>M_11GAPX-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex galaxy tab A9 plus 2023 (11GAPX9B)\solid\_CAD dev\02 - 2024-11-07 APEX Galaxy Tab A9 Plus, 11GAPX-B\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11GAPX-B_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>39</td>
+            <td><code>M_131GAPX-A_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\APEX Galaxy Tab S10 FE+ (131GAPX)\Production\131GAPX REV A</td>
+            <td>.step</td>
+            <td class="path">M_131GAPX-A_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>40</td>
+            <td><code>M_131GAPX_B.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\01 - 1st prototype</td>
+            <td>.sldasm, .slddrw</td>
+            <td class="path">M_131GAPX_B.SLDASM, M_131GAPX_B.SLDDRW</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>41</td>
+            <td><code>M_131GAPX_B41125.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\02 -  2nd prototype</td>
+            <td>.sldasm, .slddrw</td>
+            <td class="path">M_131GAPX_B41125.SLDASM, M_131GAPX_B41125.SLDDRW</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>42</td>
+            <td><code>M_131GAPX_B_update_251104.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\02 - 2nd prototype files for veronica</td>
+            <td>.sldasm, .slddrw</td>
+            <td class="path">M_131GAPX_B_update_251104.SLDASM, M_131GAPX_B_update_251104.SLDDRW</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>43</td>
+            <td><code>M_131GAPX_B.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\03 - from veronica</td>
+            <td>.sldasm, .slddrw</td>
+            <td class="path">M_131GAPX_B.SLDASM, M_131GAPX_B.SLDDRW</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>44</td>
+            <td><code>M_131GAPX-A_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\04 - production solidworks files - veronica - 20-11-25</td>
+            <td>.slddrw, .sldprt</td>
+            <td class="path">M_131GAPX-A_B-W.SLDDRW, M_131GAPX-A_B-W.SLDPRT</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>45</td>
+            <td><code>M_131GAPX-A_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\04 - production solidworks files - veronica - 20-11-25\2025-11-20 APEX Galaxy Tab S10 FE+,131GAPX-A</td>
+            <td>.sldasm</td>
+            <td class="path">M_131GAPX-A_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>46</td>
+            <td><code>M_131GAPX-A_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\04 - production solidworks files - veronica - 20-11-25\2025-11-20 APEX Galaxy Tab S10 FE+,131GAPX-A\For production</td>
+            <td>.step</td>
+            <td class="path">M_131GAPX-A_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>47</td>
+            <td><code>M_131GAPX-A_B-W color.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\05 - 2026-01-05 APEX Galaxy Tab S10 FE+,131GAPX-B</td>
+            <td>.sldprt</td>
+            <td class="path">M_131GAPX-A_B-W color.SLDPRT</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>48</td>
+            <td><code>M_131GAPX-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\05 - 2026-01-05 APEX Galaxy Tab S10 FE+,131GAPX-B</td>
+            <td>.sldasm</td>
+            <td class="path">M_131GAPX-B_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>49</td>
+            <td><code>M_131GAPX-A_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\05 - 2026-01-05 APEX Galaxy Tab S10 FE+,131GAPX-B\For production</td>
+            <td>.step</td>
+            <td class="path">M_131GAPX-A_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>50</td>
+            <td><code>M_209IAPX-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad 10.9 10th gen 2023 (209IAPXB) (OLD) - Replaced with 209APX)\solid\_CAD dev\07 - 2024-11-06 APEX iPad 10.9, 209IAPX-B</td>
+            <td>.sldasm</td>
+            <td class="path">M_209IAPX-B_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>51</td>
+            <td><code>M_209IAPX-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad 10.9 10th gen 2023 (209IAPXB) (OLD) - Replaced with 209APX)\solid\_CAD dev\07 - 2024-11-06 APEX iPad 10.9, 209IAPX-B\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_209IAPX-B_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>52</td>
+            <td><code>M_209APX-A_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad 10.9,11 - 10th, 11th gen (209APXBW)\Production\CAD</td>
+            <td>.step</td>
+            <td class="path">M_209APX-A_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>53</td>
+            <td><code>M_209APX-A_B-W.STEP.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad 10.9,11 - 10th, 11th gen (209APXBW)\Production\CAD</td>
+            <td>.sldprt</td>
+            <td class="path">M_209APX-A_B-W.STEP.SLDPRT</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>54</td>
+            <td><code>M_209APX-A_B-W color.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad 10.9,11 - 10th, 11th gen (209APXBW)\solid\_CAD dev</td>
+            <td>.sldprt</td>
+            <td class="path">M_209APX-A_B-W color.SLDPRT</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>55</td>
+            <td><code>M_209APX-A_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad 10.9,11 - 10th, 11th gen (209APXBW)\solid\_CAD dev</td>
+            <td>.sldasm</td>
+            <td class="path">M_209APX-A_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>56</td>
+            <td><code>M_209APX-A_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad 10.9,11 - 10th, 11th gen (209APXBW)\solid\_CAD dev\For production</td>
+            <td>.step</td>
+            <td class="path">M_209APX-A_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>57</td>
+            <td><code>M_11APX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad air 11 - M2 2024 (11APXB)\Production\03 - REV C_Veronica\CAD</td>
+            <td>.step</td>
+            <td class="path">M_11APX-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>58</td>
+            <td><code>M_11APX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad air 11 - M2 2024 (11APXB)\solid\_CAD dev\02 - 2024-11-07 APEX iPad Air 11, 11APX-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_11APX-C_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>59</td>
+            <td><code>M_11APX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad air 11 - M2 2024 (11APXB)\solid\_CAD dev\02 - 2024-11-07 APEX iPad Air 11, 11APX-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11APX-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>60</td>
+            <td><code>M_13APX-D_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad Air 13 - M2 2024 (13APXB)\Production\04 - REV D - Veronica</td>
+            <td>.step</td>
+            <td class="path">M_13APX-D_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>61</td>
+            <td><code>M_13APX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad Air 13 - M2 2024 (13APXB)\solid\_CAD dev\02 - 2024-11-07 APEX iPad Air 13, 13APX-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_13APX-C_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>62</td>
+            <td><code>M_13APX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad Air 13 - M2 2024 (13APXB)\solid\_CAD dev\02 - 2024-11-07 APEX iPad Air 13, 13APX-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_13APX-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>63</td>
+            <td><code>M_13APX-D_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad Air 13 - M2 2024 (13APXB)\solid\_CAD dev\04 - REV D - from verinca</td>
+            <td>.sldasm</td>
+            <td class="path">M_13APX-D_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>64</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad pro 11 - M4 2024 (11PAPX4B)\Production\03 - from veronica</td>
+            <td>.step</td>
+            <td class="path">M_11PAPX4-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>65</td>
+            <td><code>M_11PAPX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad pro 11 - M4 2024 (11PAPX4B)\solid\_CAD dev\02 - 2024-11-11 APEX iPad Pro 11, 11PAPX-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_11PAPX-C_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>66</td>
+            <td><code>M_11PAPX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad pro 11 - M4 2024 (11PAPX4B)\solid\_CAD dev\02 - 2024-11-11 APEX iPad Pro 11, 11PAPX-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11PAPX-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>67</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad pro 13 - M4 2024 (13PAPX4B)\Production\03 - from veronica</td>
+            <td>.step</td>
+            <td class="path">M_13PAPX4-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>68</td>
+            <td><code>M_13PAPX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad pro 13 - M4 2024 (13PAPX4B)\solid\_CAD dev\03 - 2024-11-12 APEX iPad Pro 13, 13PAPX-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_13PAPX-C_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>69</td>
+            <td><code>M_13PAPX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex iPad pro 13 - M4 2024 (13PAPX4B)\solid\_CAD dev\03 - 2024-11-12 APEX iPad Pro 13, 13PAPX-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_13PAPX-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>70</td>
+            <td><code>M_146GUAPX-D_B.STEP.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex samsung galaxy tab s8 &amp; s9 ultra 2023 (146GUAPXB)\solid\_CAD dev\05 - rev D</td>
+            <td>.sldasm</td>
+            <td class="path">M_146GUAPX-D_B.STEP.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>71</td>
+            <td><code>M_146GUAPX-D_production.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex samsung galaxy tab s8 &amp; s9 ultra 2023 (146GUAPXB)\solid\_CAD dev\05 - rev D</td>
+            <td>.sldasm</td>
+            <td class="path">M_146GUAPX-D_production.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>72</td>
+            <td><code>M_SP12APX.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex Surface Pro 12, (590APX)\solid\_CAD dev\01 - 1st prototype</td>
+            <td>.sldasm, .slddrw</td>
+            <td class="path">M_SP12APX.SLDASM, M_SP12APX.SLDDRW</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>73</td>
+            <td><code>M_APX590.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex Surface Pro 12, (590APX)\solid\_CAD dev\02 - REV A - from Veronica\2025-10-28 APEX Surface Pro 12, APX590</td>
+            <td>.sldasm, .slddrw</td>
+            <td class="path">M_APX590.SLDASM, M_APX590.SLDDRW</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>74</td>
+            <td><code>M_APX590B_A color.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\Apex Surface Pro 12, (590APX)\solid\_CAD dev\03 - REV A - production - Ori</td>
+            <td>.sldprt</td>
+            <td class="path">M_APX590B_A color.SLDPRT</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>75</td>
+            <td><code>M_11APX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\production files for HIBA\11APX-C</td>
+            <td>.step</td>
+            <td class="path">M_11APX-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>76</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\production files for HIBA\11GAPX9-B</td>
+            <td>.step</td>
+            <td class="path">M_11GAPX9-B_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>77</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\production files for HIBA\11PAPX4-C</td>
+            <td>.step</td>
+            <td class="path">M_11PAPX4-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>78</td>
+            <td><code>M_13APX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\production files for HIBA\13APX-C</td>
+            <td>.step</td>
+            <td class="path">M_13APX-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>79</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\production files for HIBA\13PAPX4-C</td>
+            <td>.step</td>
+            <td class="path">M_13PAPX4-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>80</td>
+            <td><code>M_11APX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\production files for HIBA\20.01.25 Apex+swell updated face Production files\11APX-C</td>
+            <td>.step</td>
+            <td class="path">M_11APX-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>81</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\production files for HIBA\20.01.25 Apex+swell updated face Production files\11GAPX9-B</td>
+            <td>.step</td>
+            <td class="path">M_11GAPX9-B_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>82</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\production files for HIBA\20.01.25 Apex+swell updated face Production files\11PAPX4-C</td>
+            <td>.step</td>
+            <td class="path">M_11PAPX4-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>83</td>
+            <td><code>M_13APX-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\production files for HIBA\20.01.25 Apex+swell updated face Production files\13APX-C</td>
+            <td>.step</td>
+            <td class="path">M_13APX-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>84</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\production files for HIBA\20.01.25 Apex+swell updated face Production files\13PAPX4-C</td>
+            <td>.step</td>
+            <td class="path">M_13PAPX4-C_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>85</td>
+            <td><code>M_209IAPX-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\production files for HIBA\20.01.25 Apex+swell updated face Production files\209IAPX-B</td>
+            <td>.step</td>
+            <td class="path">M_209IAPX-B_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>86</td>
+            <td><code>M_209SWL-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\production files for HIBA\20.01.25 Apex+swell updated face Production files\209SWL-B</td>
+            <td>.step</td>
+            <td class="path">M_209SWL-B_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>87</td>
+            <td><code>M_209APX-A_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\production files for HIBA\209APX-A</td>
+            <td>.sldasm</td>
+            <td class="path">M_209APX-A_B-W.SLDASM</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>88</td>
+            <td><code>M_209APX-A_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\production files for HIBA\209APX-A\For production</td>
+            <td>.step</td>
+            <td class="path">M_209APX-A_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>89</td>
+            <td><code>M_209IAPX-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\production files for HIBA\209IAPX-B</td>
+            <td>.step</td>
+            <td class="path">M_209IAPX-B_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>90</td>
+            <td><code>M_209SWL-B_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\production files for HIBA\209SWL-B</td>
+            <td>.step</td>
+            <td class="path">M_209SWL-B_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="hot">
+            <td>91</td>
+            <td><code>M_209APX-A_B-W.pdf</code></td>
+            <td>Apex</td>
+            <td class="path">Apex\production files for HIBA\For production</td>
+            <td>.step</td>
+            <td class="path">M_209APX-A_B-W.STEP</td>
+            <td><span class="badge hot">High volume</span></td>
+          </tr>
+          <tr class="review">
+            <td>92</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>Apex - Copy</td>
+            <td class="path">Apex - Copy\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX Galaxy Tab A9 Plus, 11GAPX9-B</td>
+            <td>.sldasm</td>
+            <td class="path">M_11GAPX9-B_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>93</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>Apex - Copy</td>
+            <td class="path">Apex - Copy\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX Galaxy Tab A9 Plus, 11GAPX9-B\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11GAPX9-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>94</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>Apex - Copy</td>
+            <td class="path">Apex - Copy\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 11, 11PAPX4-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_11PAPX4-C_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>95</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>Apex - Copy</td>
+            <td class="path">Apex - Copy\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 11, 11PAPX4-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11PAPX4-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>96</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>Apex - Copy</td>
+            <td class="path">Apex - Copy\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 13, 13PAPX4-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_13PAPX4-C_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>97</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>Apex - Copy</td>
+            <td class="path">Apex - Copy\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 13, 13PAPX4-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_13PAPX4-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>98</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX Galaxy Tab A9 Plus, 11GAPX9-B</td>
+            <td>.sldasm</td>
+            <td class="path">M_11GAPX9-B_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>99</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX Galaxy Tab A9 Plus, 11GAPX9-B\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11GAPX9-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>100</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 11, 11PAPX4-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_11PAPX4-C_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>101</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 11, 11PAPX4-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11PAPX4-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>102</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 13, 13PAPX4-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_13PAPX4-C_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>103</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 13, 13PAPX4-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_13PAPX4-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>104</td>
+            <td><code>M_11APX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\11APX</td>
+            <td>.step</td>
+            <td class="path">M_11APX-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>105</td>
+            <td><code>M_11GAPX-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\11GAPX</td>
+            <td>.step</td>
+            <td class="path">M_11GAPX-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>106</td>
+            <td><code>M_11PAPX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\11PAPX</td>
+            <td>.step</td>
+            <td class="path">M_11PAPX-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>107</td>
+            <td><code>M_13APX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\13APX</td>
+            <td>.step</td>
+            <td class="path">M_13APX-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>108</td>
+            <td><code>M_13PAPX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\13PAPX</td>
+            <td>.step</td>
+            <td class="path">M_13PAPX-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>109</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX Galaxy Tab A9 Plus, 11GAPX9-B</td>
+            <td>.sldasm</td>
+            <td class="path">M_11GAPX9-B_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>110</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX Galaxy Tab A9 Plus, 11GAPX9-B\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11GAPX9-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>111</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 11, 11PAPX4-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_11PAPX4-C_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>112</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 11, 11PAPX4-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11PAPX4-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>113</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 13, 13PAPX4-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_13PAPX4-C_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>114</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\2025-01-19 APEX-SWELL 5 projects, updated design for production\2025-01-19 APEX iPad Pro 13, 13PAPX4-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_13PAPX4-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>115</td>
+            <td><code>M_209IAPX-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\209IAPX</td>
+            <td>.step</td>
+            <td class="path">M_209IAPX-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>116</td>
+            <td><code>M_209SWL-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\209SWL</td>
+            <td>.step</td>
+            <td class="path">M_209SWL-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>117</td>
+            <td><code>M_209IAPX-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\prodvtion files\2025-01-07 APEX iPad 10.9, 209IAPX-B</td>
+            <td>.sldasm</td>
+            <td class="path">M_209IAPX-B_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>118</td>
+            <td><code>M_209IAPX-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\prodvtion files\2025-01-07 APEX iPad 10.9, 209IAPX-B\209IAPX-B</td>
+            <td>.step</td>
+            <td class="path">M_209IAPX-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>119</td>
+            <td><code>M_209SWL-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\prodvtion files\2025-01-07 SWELL iPad 10.9, 209SWL-B</td>
+            <td>.sldasm</td>
+            <td class="path">M_209SWL-B_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>120</td>
+            <td><code>M_209SWL-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\prodvtion files\2025-01-07 SWELL iPad 10.9, 209SWL-B\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_209SWL-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>121</td>
+            <td><code>M_11APX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\prodvtion files\2025-01-08 APEX iPad Air 11, 11APX-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_11APX-C_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>122</td>
+            <td><code>M_11APX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\prodvtion files\2025-01-08 APEX iPad Air 11, 11APX-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11APX-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>123</td>
+            <td><code>M_13APX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\prodvtion files\2025-01-08 APEX iPad Air 13, 13APX-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_13APX-C_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>124</td>
+            <td><code>M_13APX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\prodvtion files\2025-01-08 APEX iPad Air 13, 13APX-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_13APX-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>125</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\prodvtion files\2025-01-19 APEX Galaxy Tab A9 Plus, 11GAPX9-B</td>
+            <td>.sldasm</td>
+            <td class="path">M_11GAPX9-B_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>126</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\prodvtion files\2025-01-19 APEX Galaxy Tab A9 Plus, 11GAPX9-B\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11GAPX9-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>127</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\prodvtion files\2025-01-19 APEX iPad Pro 11, 11PAPX4-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_11PAPX4-C_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>128</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\prodvtion files\2025-01-19 APEX iPad Pro 11, 11PAPX4-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11PAPX4-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>129</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\prodvtion files\2025-01-19 APEX iPad Pro 13, 13PAPX4-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_13PAPX4-C_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>130</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\_01 - common files\front face protoype files\prodvtion files\2025-01-19 APEX iPad Pro 13, 13PAPX4-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_13PAPX4-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>131</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex galaxy tab A9 plus 2023 (11GAPX9B)\Production\02 - REV B - veronica</td>
+            <td>.step</td>
+            <td class="path">M_11GAPX9-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>132</td>
+            <td><code>M_11GAPX-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex galaxy tab A9 plus 2023 (11GAPX9B)\solid\_CAD dev\02 - 2024-11-07 APEX Galaxy Tab A9 Plus, 11GAPX-B</td>
+            <td>.sldasm</td>
+            <td class="path">M_11GAPX-B_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>133</td>
+            <td><code>M_11GAPX-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex galaxy tab A9 plus 2023 (11GAPX9B)\solid\_CAD dev\02 - 2024-11-07 APEX Galaxy Tab A9 Plus, 11GAPX-B\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11GAPX-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>134</td>
+            <td><code>M_131GAPX-A_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\APEX Galaxy Tab S10 FE+ (131GAPX)\Production\131GAPX REV A</td>
+            <td>.step</td>
+            <td class="path">M_131GAPX-A_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>135</td>
+            <td><code>M_131GAPX_B.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\01 - 1st prototype</td>
+            <td>.sldasm, .slddrw</td>
+            <td class="path">M_131GAPX_B.SLDASM, M_131GAPX_B.SLDDRW</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>136</td>
+            <td><code>M_131GAPX_B41125.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\02 -  2nd prototype</td>
+            <td>.sldasm, .slddrw</td>
+            <td class="path">M_131GAPX_B41125.SLDASM, M_131GAPX_B41125.SLDDRW</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>137</td>
+            <td><code>M_131GAPX_B_update_251104.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\02 - 2nd prototype files for veronica</td>
+            <td>.sldasm, .slddrw</td>
+            <td class="path">M_131GAPX_B_update_251104.SLDASM, M_131GAPX_B_update_251104.SLDDRW</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>138</td>
+            <td><code>M_131GAPX_B.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\03 - from veronica</td>
+            <td>.sldasm, .slddrw</td>
+            <td class="path">M_131GAPX_B.SLDASM, M_131GAPX_B.SLDDRW</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>139</td>
+            <td><code>M_131GAPX-A_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\04 - production solidworks files - veronica - 20-11-25</td>
+            <td>.slddrw, .sldprt</td>
+            <td class="path">M_131GAPX-A_B-W.SLDDRW, M_131GAPX-A_B-W.SLDPRT</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>140</td>
+            <td><code>M_131GAPX-A_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\04 - production solidworks files - veronica - 20-11-25\2025-11-20 APEX Galaxy Tab S10 FE+,131GAPX-A</td>
+            <td>.sldasm</td>
+            <td class="path">M_131GAPX-A_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>141</td>
+            <td><code>M_131GAPX-A_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\04 - production solidworks files - veronica - 20-11-25\2025-11-20 APEX Galaxy Tab S10 FE+,131GAPX-A\For production</td>
+            <td>.step</td>
+            <td class="path">M_131GAPX-A_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>142</td>
+            <td><code>M_131GAPX-A_B-W color.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\05 - 2026-01-05 APEX Galaxy Tab S10 FE+,131GAPX-B</td>
+            <td>.sldprt</td>
+            <td class="path">M_131GAPX-A_B-W color.SLDPRT</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>143</td>
+            <td><code>M_131GAPX-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\05 - 2026-01-05 APEX Galaxy Tab S10 FE+,131GAPX-B</td>
+            <td>.sldasm</td>
+            <td class="path">M_131GAPX-B_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>144</td>
+            <td><code>M_131GAPX-A_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\APEX Galaxy Tab S10 FE+ (131GAPX)\solid\_CAD dev\05 - 2026-01-05 APEX Galaxy Tab S10 FE+,131GAPX-B\For production</td>
+            <td>.step</td>
+            <td class="path">M_131GAPX-A_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>145</td>
+            <td><code>M_209IAPX-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad 10.9 10th gen 2023 (209IAPXB) (OLD) - Replaced with 209APX)\solid\_CAD dev\07 - 2024-11-06 APEX iPad 10.9, 209IAPX-B</td>
+            <td>.sldasm</td>
+            <td class="path">M_209IAPX-B_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>146</td>
+            <td><code>M_209IAPX-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad 10.9 10th gen 2023 (209IAPXB) (OLD) - Replaced with 209APX)\solid\_CAD dev\07 - 2024-11-06 APEX iPad 10.9, 209IAPX-B\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_209IAPX-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>147</td>
+            <td><code>M_209APX-A_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad 10.9,11 - 10th, 11th gen (209APXBW)\Production\CAD</td>
+            <td>.step</td>
+            <td class="path">M_209APX-A_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>148</td>
+            <td><code>M_209APX-A_B-W.STEP.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad 10.9,11 - 10th, 11th gen (209APXBW)\Production\CAD</td>
+            <td>.sldprt</td>
+            <td class="path">M_209APX-A_B-W.STEP.SLDPRT</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>149</td>
+            <td><code>M_209APX-A_B-W color.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad 10.9,11 - 10th, 11th gen (209APXBW)\solid\_CAD dev</td>
+            <td>.sldprt</td>
+            <td class="path">M_209APX-A_B-W color.SLDPRT</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>150</td>
+            <td><code>M_209APX-A_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad 10.9,11 - 10th, 11th gen (209APXBW)\solid\_CAD dev</td>
+            <td>.sldasm</td>
+            <td class="path">M_209APX-A_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>151</td>
+            <td><code>M_209APX-A_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad 10.9,11 - 10th, 11th gen (209APXBW)\solid\_CAD dev\For production</td>
+            <td>.step</td>
+            <td class="path">M_209APX-A_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>152</td>
+            <td><code>M_11APX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad air 11 - M2 2024 (11APXB)\Production\03 - REV C_Veronica\CAD</td>
+            <td>.step</td>
+            <td class="path">M_11APX-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>153</td>
+            <td><code>M_11APX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad air 11 - M2 2024 (11APXB)\solid\_CAD dev\02 - 2024-11-07 APEX iPad Air 11, 11APX-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_11APX-C_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>154</td>
+            <td><code>M_11APX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad air 11 - M2 2024 (11APXB)\solid\_CAD dev\02 - 2024-11-07 APEX iPad Air 11, 11APX-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11APX-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>155</td>
+            <td><code>M_13APX-D_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad Air 13 - M2 2024 (13APXB)\Production\04 - REV D - Veronica</td>
+            <td>.step</td>
+            <td class="path">M_13APX-D_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>156</td>
+            <td><code>M_13APX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad Air 13 - M2 2024 (13APXB)\solid\_CAD dev\02 - 2024-11-07 APEX iPad Air 13, 13APX-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_13APX-C_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>157</td>
+            <td><code>M_13APX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad Air 13 - M2 2024 (13APXB)\solid\_CAD dev\02 - 2024-11-07 APEX iPad Air 13, 13APX-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_13APX-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>158</td>
+            <td><code>M_13APX-D_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad Air 13 - M2 2024 (13APXB)\solid\_CAD dev\04 - REV D - from verinca</td>
+            <td>.sldasm</td>
+            <td class="path">M_13APX-D_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>159</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad pro 11 - M4 2024 (11PAPX4B)\Production\03 - from veronica</td>
+            <td>.step</td>
+            <td class="path">M_11PAPX4-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>160</td>
+            <td><code>M_11PAPX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad pro 11 - M4 2024 (11PAPX4B)\solid\_CAD dev\02 - 2024-11-11 APEX iPad Pro 11, 11PAPX-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_11PAPX-C_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>161</td>
+            <td><code>M_11PAPX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad pro 11 - M4 2024 (11PAPX4B)\solid\_CAD dev\02 - 2024-11-11 APEX iPad Pro 11, 11PAPX-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_11PAPX-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>162</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad pro 13 - M4 2024 (13PAPX4B)\Production\03 - from veronica</td>
+            <td>.step</td>
+            <td class="path">M_13PAPX4-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>163</td>
+            <td><code>M_13PAPX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad pro 13 - M4 2024 (13PAPX4B)\solid\_CAD dev\03 - 2024-11-12 APEX iPad Pro 13, 13PAPX-C</td>
+            <td>.sldasm</td>
+            <td class="path">M_13PAPX-C_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>164</td>
+            <td><code>M_13PAPX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex iPad pro 13 - M4 2024 (13PAPX4B)\solid\_CAD dev\03 - 2024-11-12 APEX iPad Pro 13, 13PAPX-C\For Prototype</td>
+            <td>.step</td>
+            <td class="path">M_13PAPX-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>165</td>
+            <td><code>M_146GUAPX-D_B.STEP.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex samsung galaxy tab s8 &amp; s9 ultra 2023 (146GUAPXB)\solid\_CAD dev\05 - rev D</td>
+            <td>.sldasm</td>
+            <td class="path">M_146GUAPX-D_B.STEP.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>166</td>
+            <td><code>M_146GUAPX-D_production.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex samsung galaxy tab s8 &amp; s9 ultra 2023 (146GUAPXB)\solid\_CAD dev\05 - rev D</td>
+            <td>.sldasm</td>
+            <td class="path">M_146GUAPX-D_production.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>167</td>
+            <td><code>M_SP12APX.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex Surface Pro 12, (590APX)\solid\_CAD dev\01 - 1st prototype</td>
+            <td>.sldasm, .slddrw</td>
+            <td class="path">M_SP12APX.SLDASM, M_SP12APX.SLDDRW</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>168</td>
+            <td><code>M_APX590.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex Surface Pro 12, (590APX)\solid\_CAD dev\02 - REV A - from Veronica\2025-10-28 APEX Surface Pro 12, APX590</td>
+            <td>.sldasm, .slddrw</td>
+            <td class="path">M_APX590.SLDASM, M_APX590.SLDDRW</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>169</td>
+            <td><code>M_APX590B_A color.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\Apex Surface Pro 12, (590APX)\solid\_CAD dev\03 - REV A - production - Ori</td>
+            <td>.sldprt</td>
+            <td class="path">M_APX590B_A color.SLDPRT</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>170</td>
+            <td><code>M_11APX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\production files for HIBA\11APX-C</td>
+            <td>.step</td>
+            <td class="path">M_11APX-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>171</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\production files for HIBA\11GAPX9-B</td>
+            <td>.step</td>
+            <td class="path">M_11GAPX9-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>172</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\production files for HIBA\11PAPX4-C</td>
+            <td>.step</td>
+            <td class="path">M_11PAPX4-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>173</td>
+            <td><code>M_13APX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\production files for HIBA\13APX-C</td>
+            <td>.step</td>
+            <td class="path">M_13APX-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>174</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\production files for HIBA\13PAPX4-C</td>
+            <td>.step</td>
+            <td class="path">M_13PAPX4-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>175</td>
+            <td><code>M_11APX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\production files for HIBA\20.01.25 Apex+swell updated face Production files\11APX-C</td>
+            <td>.step</td>
+            <td class="path">M_11APX-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>176</td>
+            <td><code>M_11GAPX9-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\production files for HIBA\20.01.25 Apex+swell updated face Production files\11GAPX9-B</td>
+            <td>.step</td>
+            <td class="path">M_11GAPX9-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>177</td>
+            <td><code>M_11PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\production files for HIBA\20.01.25 Apex+swell updated face Production files\11PAPX4-C</td>
+            <td>.step</td>
+            <td class="path">M_11PAPX4-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>178</td>
+            <td><code>M_13APX-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\production files for HIBA\20.01.25 Apex+swell updated face Production files\13APX-C</td>
+            <td>.step</td>
+            <td class="path">M_13APX-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>179</td>
+            <td><code>M_13PAPX4-C_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\production files for HIBA\20.01.25 Apex+swell updated face Production files\13PAPX4-C</td>
+            <td>.step</td>
+            <td class="path">M_13PAPX4-C_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>180</td>
+            <td><code>M_209IAPX-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\production files for HIBA\20.01.25 Apex+swell updated face Production files\209IAPX-B</td>
+            <td>.step</td>
+            <td class="path">M_209IAPX-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>181</td>
+            <td><code>M_209SWL-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\production files for HIBA\20.01.25 Apex+swell updated face Production files\209SWL-B</td>
+            <td>.step</td>
+            <td class="path">M_209SWL-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>182</td>
+            <td><code>M_209APX-A_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\production files for HIBA\209APX-A</td>
+            <td>.sldasm</td>
+            <td class="path">M_209APX-A_B-W.SLDASM</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>183</td>
+            <td><code>M_209APX-A_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\production files for HIBA\209APX-A\For production</td>
+            <td>.step</td>
+            <td class="path">M_209APX-A_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>184</td>
+            <td><code>M_209IAPX-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\production files for HIBA\209IAPX-B</td>
+            <td>.step</td>
+            <td class="path">M_209IAPX-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>185</td>
+            <td><code>M_209SWL-B_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\production files for HIBA\209SWL-B</td>
+            <td>.step</td>
+            <td class="path">M_209SWL-B_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="review">
+            <td>186</td>
+            <td><code>M_209APX-A_B-W.pdf</code></td>
+            <td>APEX for testing</td>
+            <td class="path">APEX for testing\production files for HIBA\For production</td>
+            <td>.step</td>
+            <td class="path">M_209APX-A_B-W.STEP</td>
+            <td><span class="badge review">Review copy/test</span></td>
+          </tr>
+          <tr class="normal">
+            <td>187</td>
+            <td><code>M_11PAPX-C-quad bumper-85508.pdf</code></td>
+            <td>apex-swell-bumper</td>
+            <td class="path">apex-swell-bumper\solid</td>
+            <td>.x_t</td>
+            <td class="path">M_11PAPX-C-quad bumper-85508.x_t</td>
+            <td><span class="badge normal">Missing</span></td>
+          </tr>
+          <tr class="normal">
+            <td>188</td>
+            <td><code>M_11PAPX-C-single-bumper.pdf</code></td>
+            <td>apex-swell-bumper</td>
+            <td class="path">apex-swell-bumper\solid</td>
+            <td>.x_t</td>
+            <td class="path">M_11PAPX-C-single-bumper.x_t</td>
+            <td><span class="badge normal">Missing</span></td>
+          </tr>
+          <tr class="normal">
+            <td>189</td>
+            <td><code>M_11PAPX-C-quad bumper-85508.pdf</code></td>
+            <td>apex-swell-bumper</td>
+            <td class="path">apex-swell-bumper\solid\_CAD dev\03 - advanced concept</td>
+            <td>.x_t</td>
+            <td class="path">M_11PAPX-C-quad bumper-85508.x_t</td>
+            <td><span class="badge normal">Missing</span></td>
+          </tr>
+          <tr class="normal">
+            <td>190</td>
+            <td><code>M_11PAPX-C-single-bumper.pdf</code></td>
+            <td>apex-swell-bumper</td>
+            <td class="path">apex-swell-bumper\solid\_CAD dev\03 - advanced concept</td>
+            <td>.x_t</td>
+            <td class="path">M_11PAPX-C-single-bumper.x_t</td>
+            <td><span class="badge normal">Missing</span></td>
+          </tr>
+          <tr class="normal">
+            <td>191</td>
+            <td><code>M_580APX-ADVENT-A_B.pdf</code></td>
+            <td>customized for companies</td>
+            <td class="path">customized for companies\advent health\Production\01 - 580apx-advent-a</td>
+            <td>.sldasm, .slddrw</td>
+            <td class="path">M_580APX-ADVENT-A_B.SLDASM, M_580APX-ADVENT-A_B.SLDDRW</td>
+            <td><span class="badge normal">Missing</span></td>
+          </tr>
+          <tr class="normal">
+            <td>192</td>
+            <td><code>M_209APX_TABIT_A_Front Plate.pdf</code></td>
+            <td>Tabit</td>
+            <td class="path">Tabit\OTC\CAD\209APX_TABIT_REV A</td>
+            <td>.slddrw, .sldprt</td>
+            <td class="path">M_209APX_TABIT_A_Front Plate.SLDDRW, M_209APX_TABIT_A_Front Plate.SLDPRT</td>
+            <td><span class="badge normal">Missing</span></td>
+          </tr>
+          <tr class="normal">
+            <td>193</td>
+            <td><code>M_209APX_TABIT_A_Rear Plate.pdf</code></td>
+            <td>Tabit</td>
+            <td class="path">Tabit\OTC\CAD\209APX_TABIT_REV A</td>
+            <td>.slddrw</td>
+            <td class="path">M_209APX_TABIT_A_Rear Plate.SLDDRW</td>
+            <td><span class="badge normal">Missing</span></td>
+          </tr>
+          <tr class="normal">
+            <td>194</td>
+            <td><code>M_209SWL-B_B-W.pdf</code></td>
+            <td>Tabit</td>
+            <td class="path">Tabit\OTC\CAD\209APX_TABIT_REV A</td>
+            <td>.sldasm</td>
+            <td class="path">M_209SWL-B_B-W.SLDASM</td>
+            <td><span class="badge normal">Missing</span></td>
+          </tr>
+          <tr class="normal">
+            <td>195</td>
+            <td><code>M_209APX_TABIT_A_logo asm.pdf</code></td>
+            <td>Tabit</td>
+            <td class="path">Tabit\OTC\CAD\209APX_TABIT_REV A\209APX_TABIT_REV A\Production CAD</td>
+            <td>.sldasm</td>
+            <td class="path">M_209APX_TABIT_A_logo asm.SLDASM</td>
+            <td><span class="badge normal">Missing</span></td>
+          </tr>
+          <tr class="normal">
+            <td>196</td>
+            <td><code>M_209APX_TABIT_A_LOGO_ASM.pdf</code></td>
+            <td>Tabit</td>
+            <td class="path">Tabit\OTC\CAD\209APX_TABIT_REV A\logo details</td>
+            <td>.slddrw</td>
+            <td class="path">M_209APX_TABIT_A_LOGO_ASM.SLDDRW</td>
+            <td><span class="badge normal">Missing</span></td>
+          </tr>
+          <tr class="normal">
+            <td>197</td>
+            <td><code>M_209APX_TABIT_A_logo asm.pdf</code></td>
+            <td>Tabit</td>
+            <td class="path">Tabit\OTC\CAD\209APX_TABIT_REV A\Production CAD</td>
+            <td>.sldasm</td>
+            <td class="path">M_209APX_TABIT_A_logo asm.SLDASM</td>
+            <td><span class="badge normal">Missing</span></td>
+          </tr>
+          <tr class="normal">
+            <td>198</td>
+            <td><code>M_146GUAPX-D_B.STEP.pdf</code></td>
+            <td>Universal EMV bracket</td>
+            <td class="path">Universal EMV bracket\solid\_CAD dev\01_design concepts\01</td>
+            <td>.sldasm</td>
+            <td class="path">M_146GUAPX-D_B.STEP.SLDASM</td>
+            <td><span class="badge normal">Missing</span></td>
+          </tr>
+          <tr class="normal">
+            <td>199</td>
+            <td><code>M_146GUAPX-D_B.STEP.pdf</code></td>
+            <td>Universal EMV bracket</td>
+            <td class="path">Universal EMV bracket\solid\_CAD dev\01_design concepts\02</td>
+            <td>.sldasm</td>
+            <td class="path">M_146GUAPX-D_B.STEP.SLDASM</td>
+            <td><span class="badge normal">Missing</span></td>
+          </tr>
+          <tr class="normal">
+            <td>200</td>
+            <td><code>M_146GUAPX-D_B.STEP.pdf</code></td>
+            <td>Universal EMV bracket</td>
+            <td class="path">Universal EMV bracket\solid\_CAD dev\01_design concepts\03</td>
+            <td>.sldasm</td>
+            <td class="path">M_146GUAPX-D_B.STEP.SLDASM</td>
+            <td><span class="badge normal">Missing</span></td>
+          </tr>
+          <tr class="normal">
+            <td>201</td>
+            <td><code>M_146GUAPX-D_B.STEP.pdf</code></td>
+            <td>Universal EMV bracket</td>
+            <td class="path">Universal EMV bracket\solid\_CAD dev\01_design concepts\06 - presentation assemblies</td>
+            <td>.sldasm</td>
+            <td class="path">M_146GUAPX-D_B.STEP.SLDASM</td>
+            <td><span class="badge normal">Missing</span></td>
+          </tr>
+          <tr class="normal">
+            <td>202</td>
+            <td><code>M_146GUAPX-D_B.STEP.pdf</code></td>
+            <td>Universal EMV bracket</td>
+            <td class="path">Universal EMV bracket\solid\_CAD dev\01_design concepts\08 - pre production\03</td>
+            <td>.sldasm</td>
+            <td class="path">M_146GUAPX-D_B.STEP.SLDASM</td>
+            <td><span class="badge normal">Missing</span></td>
+          </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">Generated by Codex from a read-only scan of the requested Dropbox path. No Dropbox files were moved, renamed, created, or deleted.</div>
+  </main>
+</body>
+</html>

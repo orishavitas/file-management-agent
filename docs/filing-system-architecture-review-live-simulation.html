@@ -1,0 +1,1722 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compulocks Filing System Architecture Review - Live Simulation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand-primary:#1D1F4A;
+      --brand-secondary:#243469;
+      --brand-green-dark:#009966;
+      --brand-green-light:#1DB274;
+      --surface-bg:#FBFAFD;
+      --surface:#FFFFFF;
+      --surface-2:#F4F4F8;
+      --surface-3:#ECEDF2;
+      --on-default:#1A1B2A;
+      --on-muted:#5A5C70;
+      --on-faint:#8C8E9F;
+      --outline:#D9DAE2;
+      --outline-soft:#E8E9EE;
+      --state-success:#009966;
+      --state-warning:#B86F00;
+      --state-error:#B3261E;
+      --state-success-soft:rgba(0,153,102,.10);
+      --state-warning-soft:rgba(184,111,0,.10);
+      --state-error-soft:rgba(179,38,30,.10);
+      --state-info-soft:rgba(29,31,74,.06);
+      --sp-1:4px;
+      --sp-2:8px;
+      --sp-3:12px;
+      --sp-4:16px;
+      --sp-5:20px;
+      --sp-6:24px;
+      --sp-7:32px;
+      --sp-8:40px;
+      --r-xs:6px;
+      --r-s:10px;
+      --r-m:14px;
+      --r-l:20px;
+      --r-pill:9999px;
+      --shadow-1:0 1px 2px rgba(29,31,74,.06);
+      --shadow-2:0 2px 8px rgba(29,31,74,.10);
+      --shadow-3:0 6px 20px rgba(29,31,74,.14);
+    }
+
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      font-family:"Barlow", "Segoe UI", sans-serif;
+      background:var(--surface-bg);
+      color:var(--on-default);
+      font-size:14px;
+      line-height:1.5;
+    }
+    code {
+      font-family:"Cascadia Mono", "Consolas", monospace;
+      font-size:.92em;
+      background:var(--surface-2);
+      border:1px solid var(--outline-soft);
+      border-radius:var(--r-xs);
+      padding:1px 6px;
+    }
+    .top-bar {
+      background:var(--brand-primary);
+      color:#fff;
+      min-height:52px;
+      padding:0 40px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      border-bottom:3px solid var(--brand-green-dark);
+      gap:16px;
+    }
+    .top-bar-logo {
+      font-family:"Barlow Condensed", "Segoe UI Condensed", sans-serif;
+      font-size:18px;
+      font-weight:700;
+      letter-spacing:.04em;
+      text-transform:uppercase;
+    }
+    .top-bar-meta {
+      display:flex;
+      gap:12px;
+      color:rgba(255,255,255,.70);
+      font-size:12px;
+      font-weight:500;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .hero {
+      background:var(--brand-primary);
+      background-image:radial-gradient(ellipse 60% 100% at 0% 50%,rgba(0,153,102,.28) 0%,transparent 70%);
+      padding:44px 40px 42px;
+      color:#fff;
+      overflow:hidden;
+      position:relative;
+    }
+    .hero::after {
+      content:"";
+      position:absolute;
+      right:40px;
+      bottom:-72px;
+      width:320px;
+      height:320px;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:50%;
+    }
+    .hero-inner {
+      max-width:1160px;
+      position:relative;
+      z-index:1;
+    }
+    .eyebrow {
+      color:var(--brand-green-light);
+      font-weight:700;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      font-size:12px;
+      margin-bottom:8px;
+    }
+    h1 {
+      font-family:"Barlow Condensed", "Segoe UI Condensed", sans-serif;
+      font-size:54px;
+      line-height:.98;
+      margin:0;
+      max-width:760px;
+      letter-spacing:0;
+    }
+    .hero p {
+      max-width:780px;
+      margin:16px 0 0;
+      color:rgba(255,255,255,.78);
+      font-size:17px;
+    }
+    main {
+      max-width:1200px;
+      margin:0 auto;
+      padding:34px 40px 56px;
+    }
+    .stat-grid,
+    .grid-3 {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:14px;
+    }
+    .grid-2,
+    .structure-grid,
+    .example-grid {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:18px;
+    }
+    .stat-card,
+    .card,
+    .example-panel {
+      background:var(--surface);
+      border:1px solid var(--outline-soft);
+      border-radius:var(--r-m);
+      box-shadow:var(--shadow-1);
+      overflow:hidden;
+      min-width:0;
+    }
+    .stat-card {
+      padding:18px;
+    }
+    .stat-value {
+      display:block;
+      font-family:"Barlow Condensed", "Segoe UI Condensed", sans-serif;
+      font-size:34px;
+      font-weight:700;
+      color:var(--brand-primary);
+      line-height:1;
+    }
+    .stat-label {
+      display:block;
+      margin-top:6px;
+      color:var(--on-muted);
+      font-size:13px;
+    }
+    .section {
+      margin-top:34px;
+    }
+    .section-head {
+      display:grid;
+      grid-template-columns:auto 1fr auto;
+      gap:12px;
+      align-items:center;
+      margin-bottom:14px;
+    }
+    .section-num {
+      width:40px;
+      height:40px;
+      display:grid;
+      place-items:center;
+      border-radius:50%;
+      background:var(--brand-primary);
+      color:#fff;
+      font-weight:700;
+      font-size:13px;
+    }
+    .section-title {
+      margin:0;
+      font-family:"Barlow Condensed", "Segoe UI Condensed", sans-serif;
+      font-size:31px;
+      color:var(--brand-primary);
+      letter-spacing:0;
+    }
+    .section-hint {
+      color:var(--on-muted);
+      font-size:13px;
+      font-weight:600;
+    }
+    .section-rule {
+      grid-column:1 / -1;
+      height:1px;
+      background:var(--outline-soft);
+    }
+    .card-head,
+    .example-panel header {
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      padding:16px;
+      border-bottom:1px solid var(--outline-soft);
+      background:var(--surface-2);
+    }
+    .card-num {
+      flex:0 0 auto;
+      padding:5px 8px;
+      border-radius:var(--r-pill);
+      background:var(--state-success-soft);
+      color:var(--state-success);
+      font-size:11px;
+      font-weight:700;
+      letter-spacing:.05em;
+      text-transform:uppercase;
+    }
+    .card-title,
+    .example-panel h3 {
+      margin:0;
+      color:var(--brand-primary);
+      font-size:18px;
+      line-height:1.2;
+    }
+    .card-body,
+    .example-body {
+      padding:16px;
+    }
+    .metric {
+      border:1px solid var(--outline-soft);
+      border-radius:var(--r-s);
+      padding:14px;
+      background:var(--surface-2);
+      min-width:0;
+    }
+    .metric-value {
+      display:block;
+      color:var(--brand-primary);
+      font-size:24px;
+      font-weight:700;
+      line-height:1.1;
+    }
+    .metric-label {
+      display:block;
+      margin-top:5px;
+      color:var(--on-muted);
+      font-size:13px;
+    }
+    .map,
+    .stack {
+      display:grid;
+      gap:10px;
+    }
+    .map-node {
+      border:1px solid var(--outline-soft);
+      border-radius:var(--r-s);
+      background:var(--surface-2);
+      padding:11px 12px;
+      display:grid;
+      gap:4px;
+    }
+    .map-node.root {
+      background:var(--brand-primary);
+      color:#fff;
+    }
+    .map-node.clean {
+      border-color:rgba(0,153,102,.22);
+      background:var(--state-success-soft);
+    }
+    .map-node.warn {
+      border-color:rgba(184,111,0,.22);
+      background:var(--state-warning-soft);
+    }
+    .map-node.risk {
+      border-color:rgba(179,38,30,.22);
+      background:var(--state-error-soft);
+    }
+    .map-title {
+      font-weight:700;
+      color:inherit;
+    }
+    .map-sub {
+      color:var(--on-muted);
+      font-size:13px;
+    }
+    .map-node.root .map-sub {
+      color:rgba(255,255,255,.72);
+    }
+    .table {
+      width:100%;
+      border-collapse:collapse;
+      font-size:13px;
+    }
+    .table th,
+    .table td {
+      padding:10px 8px;
+      text-align:left;
+      border-bottom:1px solid var(--outline-soft);
+      vertical-align:top;
+    }
+    .table th {
+      color:var(--brand-primary);
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      background:var(--surface-2);
+    }
+    .pill-row {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .pill {
+      padding:6px 10px;
+      border-radius:var(--r-pill);
+      border:1px solid var(--outline-soft);
+      background:var(--surface-2);
+      color:var(--on-muted);
+      font-size:12px;
+      font-weight:600;
+    }
+    .pill.hot {
+      color:var(--state-error);
+      background:var(--state-error-soft);
+      border-color:rgba(179,38,30,.22);
+    }
+    .alert {
+      border-radius:var(--r-s);
+      padding:12px 13px;
+      margin-top:10px;
+      border:1px solid var(--outline-soft);
+      color:var(--on-muted);
+      font-size:13px;
+    }
+    .alert strong {
+      display:block;
+      color:var(--brand-primary);
+      margin-bottom:3px;
+    }
+    .alert.info { background:var(--state-info-soft); }
+    .alert.warn { background:var(--state-warning-soft); border-color:rgba(184,111,0,.22); }
+    .alert.error { background:var(--state-error-soft); border-color:rgba(179,38,30,.22); }
+    .map-lanes,
+    .contribution-strip,
+    .example-insight {
+      display:grid;
+      grid-template-columns:repeat(5,minmax(0,1fr));
+      gap:10px;
+      margin-top:14px;
+    }
+    .lane,
+    .contrib,
+    .insight-chip {
+      border:1px solid rgba(0,153,102,.20);
+      border-radius:var(--r-s);
+      padding:12px;
+      background:var(--state-success-soft);
+      min-width:0;
+    }
+    .lane strong,
+    .contrib strong,
+    .insight-chip b {
+      display:block;
+      color:var(--state-success);
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      margin-bottom:4px;
+    }
+    .lane span,
+    .contrib span,
+    .insight-chip span {
+      color:var(--on-muted);
+      font-size:12px;
+      line-height:1.4;
+    }
+    .structure-toggle > input {
+      position:absolute;
+      opacity:0;
+      pointer-events:none;
+    }
+    .toggle-buttons {
+      display:inline-flex;
+      gap:4px;
+      background:var(--surface-3);
+      border-radius:var(--r-pill);
+      padding:4px;
+      margin-bottom:14px;
+    }
+    .toggle-buttons label {
+      cursor:pointer;
+      padding:8px 14px;
+      border-radius:var(--r-pill);
+      color:var(--on-muted);
+      font-weight:700;
+      font-size:13px;
+    }
+    #structure-cards:checked ~ .toggle-buttons label[for="structure-cards"],
+    #structure-chart:checked ~ .toggle-buttons label[for="structure-chart"] {
+      background:var(--brand-primary);
+      color:#fff;
+      box-shadow:var(--shadow-1);
+    }
+    .structure-panel { display:none; }
+    #structure-cards:checked ~ .structure-panels .cards-panel,
+    #structure-chart:checked ~ .structure-panels .chart-panel { display:block; }
+    .arch-chart {
+      border:1px solid var(--outline-soft);
+      border-radius:var(--r-m);
+      padding:16px;
+      background:linear-gradient(180deg,#fff,var(--surface-2));
+    }
+    .arch-root {
+      background:var(--brand-primary);
+      color:#fff;
+      border-radius:var(--r-s);
+      padding:14px 16px;
+      margin-bottom:14px;
+    }
+    .arch-root strong {
+      display:block;
+      font-size:18px;
+    }
+    .arch-root span {
+      display:block;
+      color:rgba(255,255,255,.72);
+      font-size:13px;
+    }
+    .arch-columns {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+    .arch-column {
+      display:grid;
+      gap:12px;
+    }
+    .arch-box {
+      border:1px solid var(--outline-soft);
+      border-radius:var(--r-s);
+      padding:13px;
+      background:#fff;
+    }
+    .arch-box.green {
+      border-color:rgba(0,153,102,.24);
+      background:var(--state-success-soft);
+    }
+    .arch-box.warn {
+      border-color:rgba(184,111,0,.24);
+      background:var(--state-warning-soft);
+    }
+    .arch-box.risk {
+      border-color:rgba(179,38,30,.24);
+      background:var(--state-error-soft);
+    }
+    .arch-box h3 {
+      margin:0 0 4px;
+      color:var(--brand-primary);
+      font-size:17px;
+    }
+    .arch-box p {
+      margin:0 0 10px;
+      color:var(--on-muted);
+      font-size:13px;
+    }
+    .arch-children {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:8px;
+    }
+    .arch-child {
+      border-radius:var(--r-xs);
+      border:1px solid var(--outline-soft);
+      background:var(--surface);
+      padding:8px 10px;
+      color:var(--on-default);
+      font-size:12px;
+      font-weight:600;
+    }
+    .arch-child small {
+      display:block;
+      margin-top:3px;
+      color:var(--on-muted);
+      font-weight:500;
+    }
+    .arch-caption,
+    .folder-note {
+      margin-top:12px;
+      color:var(--on-muted);
+      font-size:13px;
+      line-height:1.55;
+    }
+    .example-meta {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      padding:0;
+      margin:6px 0 0;
+      list-style:none;
+      color:var(--on-muted);
+      font-size:12px;
+      font-weight:600;
+    }
+    .example-badge {
+      flex:0 0 auto;
+      padding:5px 9px;
+      border-radius:var(--r-pill);
+      border:1px solid var(--outline-soft);
+      background:var(--surface);
+      color:var(--on-muted);
+      font-size:11px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      white-space:nowrap;
+    }
+    .example-badge.current {
+      border-color:rgba(179,38,30,.24);
+      color:var(--state-error);
+      background:var(--state-error-soft);
+    }
+    .example-badge.proposed {
+      border-color:rgba(0,153,102,.24);
+      color:var(--state-success);
+      background:var(--state-success-soft);
+    }
+    .folder-tree {
+      margin:0;
+      padding:16px;
+      border-radius:var(--r-s);
+      background:#F7F8FB;
+      border:1px solid var(--outline-soft);
+      font-family:"Cascadia Mono", "Consolas", monospace;
+      font-size:12px;
+      line-height:1.55;
+      color:#303449;
+      overflow-x:auto;
+      white-space:nowrap;
+    }
+    .folder-tree strong {
+      color:var(--brand-primary);
+    }
+    .flow {
+      display:grid;
+      grid-template-columns:1fr auto 1fr;
+      gap:14px;
+      align-items:center;
+    }
+    .flow-arrow {
+      width:44px;
+      height:44px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      background:var(--brand-primary);
+      color:#fff;
+      font-weight:700;
+    }
+    .simulation-grid {
+      display:grid;
+      grid-template-columns:1fr;
+      gap:18px;
+    }
+    .sim-card {
+      background:var(--surface);
+      border:1px solid var(--outline-soft);
+      border-radius:var(--r-m);
+      box-shadow:var(--shadow-1);
+      overflow:hidden;
+    }
+    .sim-card > header {
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      padding:16px;
+      border-bottom:1px solid var(--outline-soft);
+      background:linear-gradient(90deg,var(--surface-2),#fff);
+    }
+    .sim-card h3 {
+      margin:0;
+      color:var(--brand-primary);
+      font-size:20px;
+      line-height:1.2;
+    }
+    .sim-path {
+      margin:6px 0 0;
+      color:var(--on-muted);
+      font-size:12px;
+      overflow-wrap:anywhere;
+    }
+    .sim-tag {
+      flex:0 0 auto;
+      border-radius:var(--r-pill);
+      padding:6px 10px;
+      border:1px solid var(--outline-soft);
+      background:var(--surface);
+      color:var(--on-muted);
+      font-size:11px;
+      font-weight:700;
+      letter-spacing:.04em;
+      text-transform:uppercase;
+      white-space:nowrap;
+    }
+    .sim-tag.safe {
+      border-color:rgba(0,153,102,.24);
+      color:var(--state-success);
+      background:var(--state-success-soft);
+    }
+    .sim-tag.review {
+      border-color:rgba(184,111,0,.24);
+      color:var(--state-warning);
+      background:var(--state-warning-soft);
+    }
+    .sim-tag.stop {
+      border-color:rgba(179,38,30,.24);
+      color:var(--state-error);
+      background:var(--state-error-soft);
+    }
+    .sim-body {
+      padding:16px;
+    }
+    .sim-flow {
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+      gap:14px;
+      align-items:stretch;
+    }
+    .sim-panel {
+      display:grid;
+      gap:9px;
+      min-width:0;
+    }
+    .sim-label {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      color:var(--brand-primary);
+      font-weight:700;
+      font-size:13px;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+    }
+    .sim-arrow {
+      width:38px;
+      height:38px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      align-self:center;
+      background:var(--brand-primary);
+      color:#fff;
+      font-weight:700;
+    }
+    .sim-summary {
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:12px;
+      margin-top:14px;
+    }
+    .sim-summary .alert {
+      margin-top:0;
+    }
+    .sim-actions {
+      margin:0;
+      padding-left:18px;
+      color:var(--on-muted);
+      font-size:13px;
+    }
+    .sim-actions li + li {
+      margin-top:5px;
+    }
+    .scan-note {
+      margin-bottom:16px;
+      border:1px solid rgba(29,31,74,.12);
+      border-radius:var(--r-m);
+      background:var(--state-info-soft);
+      padding:14px 16px;
+      color:var(--on-muted);
+      font-size:13px;
+    }
+    .footer {
+      margin-top:44px;
+      color:var(--on-muted);
+      font-size:12px;
+      border-top:1px solid var(--outline-soft);
+      padding-top:16px;
+    }
+    @media (max-width:1000px) {
+      .stat-grid, .grid-3, .grid-2, .structure-grid, .example-grid, .arch-columns, .flow, .sim-flow, .sim-summary { grid-template-columns:1fr; }
+      .map-lanes, .contribution-strip, .example-insight { grid-template-columns:1fr 1fr; }
+      .sim-arrow { justify-self:center; transform:rotate(90deg); }
+    }
+    @media (max-width:720px) {
+      .top-bar, .hero, main { padding-left:20px; padding-right:20px; }
+      .top-bar { align-items:flex-start; padding-top:12px; padding-bottom:12px; flex-direction:column; }
+      h1 { font-size:36px; }
+      .section-head { grid-template-columns:auto 1fr; }
+      .section-hint { grid-column:1 / -1; }
+      .map-lanes, .contribution-strip, .example-insight, .arch-children { grid-template-columns:1fr; }
+      .example-panel header { flex-direction:column; }
+      .sim-card > header { flex-direction:column; }
+      .toggle-buttons { width:100%; }
+      .toggle-buttons label { flex:1; text-align:center; }
+    }
+    @media print {
+      body { background:#fff; }
+      main { max-width:none; padding:24px; }
+      .toggle-buttons { display:none; }
+      .structure-panel { display:block; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar-logo">Compulocks Filing System Review</div>
+    <div class="top-bar-meta">
+      <span>Source: Claude/Opus SOP review</span>
+      <span>Design: Compulocks MRD system</span>
+      <span>Live simulation duplicate: 2026-05-24</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">Folder architecture review</div>
+      <h1>Current filing system, structural problems, and live restructure simulation</h1>
+      <p>This duplicate report preserves the original review and adds live before-and-after simulations from real Dropbox folders: what exists now, where each folder breaks down, and how the cleaner five-lane structure would absorb it.</p>
+    </div>
+  </section>
+
+  <main>
+    <div class="stat-grid">
+      <div class="stat-card"><span class="stat-value">17,374</span><span class="stat-label">directories scanned in the live product-line tree.</span></div>
+      <div class="stat-card"><span class="stat-value">5,568</span><span class="stat-label">empty directories, mostly repeated placeholders and abandoned template branches.</span></div>
+      <div class="stat-card"><span class="stat-value">253</span><span class="stat-label">current SOP errors after ignored shared folders were excluded from validation.</span></div>
+    </div>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">01</div>
+        <h2 class="section-title">Executive Readout</h2>
+        <div class="section-hint">Current state summary</div>
+        <div class="section-rule"></div>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-head"><div class="card-num">Architecture</div><h3 class="card-title">The live tree is product-led but not governed</h3></div>
+          <div class="card-body">Product folders and SKU folders exist, but shared resources, old folders, dated deliveries, and loose root files sit beside active work.</div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div class="card-num">Problem</div><h3 class="card-title">The 7-folder template creates noise</h3></div>
+          <div class="card-body">Folders such as <code>Mail</code>, <code>Links</code>, <code>Imgs</code>, <code>Docs</code>, <code>_Electronics</code>, and <code>Tech info</code> are frequently empty across the live scan.</div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div class="card-num">Proposal</div><h3 class="card-title">Move to five operational lanes</h3></div>
+          <div class="card-body">Use <code>01 Brief</code>, <code>02 Engineering</code>, <code>03 Production</code>, <code>04 Media</code>, and <code>05 Commercial</code>, with governed common, archive, and delivery zones.</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">02</div>
+        <h2 class="section-title">Current Filing Architecture</h2>
+        <div class="section-hint">What exists today</div>
+        <div class="section-rule"></div>
+      </div>
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-head"><div class="card-num">NOW</div><h3 class="card-title">Observed structural patterns</h3></div>
+          <div class="card-body">
+            <div class="map">
+              <div class="map-node root"><div class="map-title">product line_23.10.19/</div><div class="map-sub">Live root with products, shared folders, historical folders, and loose files.</div></div>
+              <div class="map-node clean"><div class="map-title">Pattern A: single product folder</div><div class="map-sub">One product has the 7-folder template directly below it.</div></div>
+              <div class="map-node clean"><div class="map-title">Pattern B: product family</div><div class="map-sub">A product line contains many SKU folders, and each SKU repeats the 7-folder template.</div></div>
+              <div class="map-node warn"><div class="map-title">Shared resources at root</div><div class="map-sub">Tablet references, drawings, manuals, templates, BOM libraries, and KeyShot masters sit beside products.</div></div>
+              <div class="map-node risk"><div class="map-title">Drift layer</div><div class="map-sub">Temp folders, copy folders, old SKUs, WeTransfer dumps, dated factory drops, and root-level files.</div></div>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div class="card-num">AUDIT</div><h3 class="card-title">SOP problem breakdown</h3></div>
+          <div class="card-body">
+            <table class="table">
+              <thead><tr><th>Issue</th><th>Count</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td>Forbidden substring</td><td>132</td><td>Temp, old, copy, not-to-use, and similar naming markers.</td></tr>
+                <tr><td>Typo in name</td><td>96</td><td>Mostly auto-fixable naming cleanup.</td></tr>
+                <tr><td>File at product root</td><td>18</td><td>Files that should be triaged into a lane or common inbox.</td></tr>
+                <tr><td>Dump file warning</td><td>16</td><td>Likely transfer or temporary drop material.</td></tr>
+                <tr><td>Wrong case Key Files</td><td>6</td><td>Small but repeated casing drift.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">03</div>
+        <h2 class="section-title">Problem Map</h2>
+        <div class="section-hint">Why the filing system is hard to operate</div>
+        <div class="section-rule"></div>
+      </div>
+      <div class="grid-3">
+        <article class="card"><div class="card-head"><div class="card-num">01</div><h3 class="card-title">Root ambiguity</h3></div><div class="card-body">A person or agent must decide whether a file belongs to an active SKU, a common product-line area, a delivery batch, or archive.</div></article>
+        <article class="card"><div class="card-head"><div class="card-num">02</div><h3 class="card-title">Placeholder overload</h3></div><div class="card-body">Repeated empty folders make navigation slower and hide the few folders that actually contain work.</div></article>
+        <article class="card"><div class="card-head"><div class="card-num">03</div><h3 class="card-title">SKU inference risk</h3></div><div class="card-body">The product line may be obvious from a filename, but the exact SKU is often unsafe to infer automatically.</div></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">04</div>
+        <h2 class="section-title">Usually Empty Folders</h2>
+        <div class="section-hint">Live scan frequency</div>
+        <div class="section-rule"></div>
+      </div>
+      <article class="card">
+        <div class="card-head"><div class="card-num">EMPTY</div><h3 class="card-title">Top repeated empty folder names</h3></div>
+        <div class="card-body">
+          <div class="pill-row">
+            <span class="pill hot">Mail 291</span><span class="pill hot">Links 290</span><span class="pill hot">Imgs 285</span><span class="pill hot">Docs 284</span><span class="pill hot">_Electronics 282</span><span class="pill hot">Tech info 281</span><span class="pill">locks 280</span><span class="pill">01 276</span><span class="pill">tablets 267</span><span class="pill">logo + graphics 267</span><span class="pill">product page 238</span><span class="pill">pricing for vendor 237</span><span class="pill">Brief _PRD 227</span><span class="pill">Grafics for renders 216</span><span class="pill">Instructions 197</span><span class="pill">BOM 196</span><span class="pill">PDF 120</span><span class="pill">Quotes 118</span><span class="pill">Box info 109</span><span class="pill">Meeting Summary 91</span><span class="pill">XT 89</span><span class="pill">Tech _Presentation 88</span><span class="pill">Logo 87</span><span class="pill">Specs 84</span><span class="pill">example 82</span><span class="pill">01-description 81</span><span class="pill">DXF 74</span><span class="pill">Key Files 56</span>
+          </div>
+          <div class="alert info"><strong>Interpretation</strong>These are not all bad folders. The problem is that the same placeholder vocabulary is copied everywhere, so empty structure becomes more visible than active product work.</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">05</div>
+        <h2 class="section-title">Structure Visualization</h2>
+        <div class="section-hint">Current tree vs streamlined proposal</div>
+        <div class="section-rule"></div>
+      </div>
+      <div class="structure-toggle">
+        <input type="radio" name="structure-mode" id="structure-cards" checked>
+        <input type="radio" name="structure-mode" id="structure-chart">
+        <div class="toggle-buttons" role="tablist" aria-label="Structure visualization mode">
+          <label for="structure-cards" role="tab">Card view</label>
+          <label for="structure-chart" role="tab">Architecture chart</label>
+        </div>
+        <div class="structure-panels">
+          <div class="structure-panel cards-panel">
+            <div class="structure-grid">
+              <article class="card">
+                <div class="card-head"><div class="card-num">NOW</div><h3 class="card-title">Current observed structure</h3></div>
+                <div class="card-body">
+                  <div class="map">
+                    <div class="map-node root"><div class="map-title">product line_23.10.19/</div><div class="map-sub">Products, shared resources, archives, and loose files mixed at root.</div></div>
+                    <div class="map-node clean"><div class="map-title">ProductLine/</div><div class="map-sub">Sometimes a SKU, sometimes a family of SKUs, sometimes a sub-product-line.</div></div>
+                    <div class="map-node warn"><div class="map-title">SKU folder/</div><div class="map-sub">Repeats <code>Production</code>, <code>Renderings</code>, <code>solid</code>, <code>_Assets</code>, <code>_Docs</code>, <code>_Pics n Movies</code>, and <code>_Press</code>.</div></div>
+                    <div class="map-node risk"><div class="map-title">Drift</div><div class="map-sub">Temp, old, copy, dated, transfer, and loose-root material.</div></div>
+                  </div>
+                </div>
+              </article>
+              <article class="card">
+                <div class="card-head"><div class="card-num">NEXT</div><h3 class="card-title">Streamlined proposal</h3></div>
+                <div class="card-body">
+                  <div class="map">
+                    <div class="map-node root"><div class="map-title">product line/</div><div class="map-sub">Clean root with products and governed system folders.</div></div>
+                    <div class="map-node clean"><div class="map-title">_shared/</div><div class="map-sub">Reference libraries: tablets, drawings, templates, manuals, BOMs, and master assets.</div></div>
+                    <div class="map-node clean"><div class="map-title">_archive/ and _deliveries/</div><div class="map-sub">Old, temp, EOL, dated transfer, and supplier/customer drop zones after owner review.</div></div>
+                    <div class="map-node clean"><div class="map-title">ProductLine/</div><div class="map-sub"><code>_common/_inbox</code>, <code>_common/Research</code>, <code>_production-batches</code>, then SKU folders.</div></div>
+                  </div>
+                  <div class="map-lanes">
+                    <div class="lane"><strong>01 Brief</strong><span>PRD, specs, research, requirements.</span></div>
+                    <div class="lane"><strong>02 Engineering</strong><span>CAD, electronics, BOM, support models.</span></div>
+                    <div class="lane"><strong>03 Production</strong><span>REV, box info, supplier drops.</span></div>
+                    <div class="lane"><strong>04 Media</strong><span>Renders, photos, KeyShot, video.</span></div>
+                    <div class="lane"><strong>05 Commercial</strong><span>Quotes, pricing, press, product page.</span></div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+          <div class="structure-panel chart-panel">
+            <article class="card">
+              <div class="card-head"><div class="card-num">TREE</div><h3 class="card-title">Architecture-style structure chart</h3></div>
+              <div class="card-body">
+                <div class="arch-chart">
+                  <div class="arch-root"><strong>product line/</strong><span>governed root: products, shared resources, archive, deliveries, template</span></div>
+                  <div class="arch-columns">
+                    <div class="arch-column">
+                      <div class="arch-box green"><h3>_shared/</h3><p>Non-product reference material, kept out of live product-line folders.</p><div class="arch-children"><div class="arch-child">Tablets<small>device references</small></div><div class="arch-child">_Drawings<small>drawing library</small></div><div class="arch-child">_Docs &amp; Templates<small>brand, SOP, templates</small></div><div class="arch-child">_Products BOM<small>master BOM references</small></div></div></div>
+                      <div class="arch-box warn"><h3>_archive/</h3><p>Old, EOL, temp, not-to-use, copy folders, and root-level bundles after owner approval.</p><div class="arch-children"><div class="arch-child">EOL / OLD<small>preserve history</small></div><div class="arch-child">TEMP / copies<small>review before moving</small></div></div></div>
+                      <div class="arch-box warn"><h3>_deliveries/</h3><p>Dated customer, supplier, Hiba, Takeout, and WeTransfer drops.</p><div class="arch-children"><div class="arch-child">YYYY-MM-DD_vendor<small>batch identity</small></div><div class="arch-child">transfer bundles<small>not active SKU structure</small></div></div></div>
+                    </div>
+                    <div class="arch-column">
+                      <div class="arch-box green"><h3>ProductLine/</h3><p>Only product-wide triage, common knowledge, production batches, and SKU folders.</p><div class="arch-children"><div class="arch-child">_common/_inbox<small>safe default landing zone</small></div><div class="arch-child">_common/Research<small>cross-SKU info</small></div><div class="arch-child">_production-batches<small>factory drops by date/vendor</small></div><div class="arch-child">SKU folders<small>final working structure</small></div></div></div>
+                      <div class="arch-box green"><h3>SKU folder/</h3><p>Streamlined operating lanes for active SKU work.</p><div class="arch-children"><div class="arch-child">01 Brief<small>PRD, specs, research</small></div><div class="arch-child">02 Engineering<small>CAD, BOM, electronics</small></div><div class="arch-child">03 Production<small>REV, box, supplier files</small></div><div class="arch-child">04 Media<small>renders, photos, video</small></div><div class="arch-child">05 Commercial<small>quotes, pricing, press</small></div></div></div>
+                      <div class="arch-box risk"><h3>Never direct-route here</h3><p>No product-root loose files, no automatic REV folder placement, no automatic archive writes.</p></div>
+                    </div>
+                  </div>
+                  <div class="arch-caption">This chart mirrors the ASCII tree pattern: root branches into governed system zones and product lines; product lines branch into common triage, batches, and SKU folders; SKU folders branch into five operating lanes.</div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">06</div>
+        <h2 class="section-title">Concrete Product Examples</h2>
+        <div class="section-hint">Apex and BrandMe V2 before and after</div>
+        <div class="section-rule"></div>
+      </div>
+
+      <article class="card">
+        <div class="card-head"><div class="card-num">LIVE</div><h3 class="card-title">Why these two examples matter</h3></div>
+        <div class="card-body">
+          <div class="grid-3">
+            <div class="metric"><span class="metric-value">Apex</span><span class="metric-label">Large product family: 1,252 folders, 7,259 files, 367 empty folders.</span></div>
+            <div class="metric"><span class="metric-value">BrandMe V2</span><span class="metric-label">Nested under Stands: 313 folders, 1,518 files, 79 empty folders.</span></div>
+            <div class="metric"><span class="metric-value">Same rule</span><span class="metric-label">Keep active SKU work clean; move history, deliveries, and shared material into governed zones.</span></div>
+          </div>
+        </div>
+      </article>
+
+      <div class="example-grid" style="margin-top:18px">
+        <article class="example-panel">
+          <header>
+            <div>
+              <h3>Apex current folder structure</h3>
+              <ul class="example-meta"><li>Root path: product line_23.10.19/Apex</li><li>Observed: SKUs plus temp, old, common, QA, HIBA, and loose list files</li></ul>
+            </div>
+            <span class="example-badge current">current</span>
+          </header>
+          <div class="example-body">
+<pre class="folder-tree"><strong>Apex/</strong>
+|-- 01Apex ipad pro 11 TEMP-not to use/
+|-- 2025-01-19 APEX-SWELL 5 projects, updated design for production/
+|-- Apex - ipad pro 13 TEMP-not to use/
+|-- Apex cutsom - dell 7320/
+|-- Apex galaxy activ tab 5 2024 (80GAPXB)/
+|-- Apex galaxy tab A9 2023 (87GAPX9B)/
+|-- Apex galaxy tab A9 plus 2023 (11GAPX9B)/
+|-- APEX Galaxy Tab S10 FE+ (131GAPX)/
+|-- Apex iPad 10.9 10th gen 2023 (209IAPXB) (OLD) - Replaced with 209APX)/
+|-- Apex iPad 10.9,11 - 10th, 11th gen (209APXBW)/
+|-- Apex iPad air 11 - M2 2024 (11APXB)/
+|-- Apex iPad Air 13 - M2 2024 (13APXB)/
+|-- Apex iPad pro 11 - M4 2024 (11PAPX4B)/
+|   |-- Production/
+|   |-- Renderings/
+|   |-- solid/
+|   |-- _Assets/
+|   |-- _Docs/
+|   |-- _Pics n Movies/
+|   `-- _Press/
+|-- Apex iPad pro 13 - M4 2024 (13PAPX4B)/
+|-- Apex samsung galaxy tab s8 &amp; s9 ultra 2023 (146GUAPXB)/
+|-- Apex samsung tab s9 fe 2023 (109GFAPXB)/
+|-- Apex samsung tab s9 fe plus 2023 (124GAPXB)/
+|-- Apex surface go 4 2023 (510APXB)/
+|-- Apex Surface Pro 12, (590APX)/
+|-- Apex surface pro 9 2023 (580APXB)/
+|-- file naming system/
+|-- foam bumper/
+|-- making sense/
+|-- pics and movies/
+|-- pres/
+|-- production files for HIBA/
+|-- QA Tools/
+|-- _01 - common files/
+|-- _Development models/
+|-- model+sku list.pdf
+|-- model+sku list.xlsx
+`-- model,sku,cad,QA tester list.xlsx</pre>
+            <p class="folder-note">Problem signal: active SKUs, common reference files, dated production drops, old products, temp experiments, QA tools, and loose tracking spreadsheets all share the same root level.</p>
+          </div>
+        </article>
+
+        <article class="example-panel">
+          <header>
+            <div>
+              <h3>Apex proposed folder structure</h3>
+              <ul class="example-meta"><li>Working root stays Apex</li><li>Historical moves stay owner-reviewed; no automatic deletion</li></ul>
+            </div>
+            <span class="example-badge proposed">proposed</span>
+          </header>
+          <div class="example-body">
+<pre class="folder-tree"><strong>Apex/</strong>
+|-- _common/
+|   |-- _inbox/
+|   |-- Brief/
+|   |-- Research/
+|   |-- Model and SKU lists/
+|   `-- QA Tools/
+|-- _production-batches/
+|   |-- 2025-01-19_apex-swell/
+|   `-- HIBA/
+|-- Apex iPad pro 11 - M4 2024 (11PAPX4B)/
+|   |-- 01 Brief/
+|   |   |-- PRD/
+|   |   `-- Specs/
+|   |-- 02 Engineering/
+|   |   |-- CAD/
+|   |   |-- BOM/
+|   |   |-- Electronics/
+|   |   `-- Support Models/
+|   |-- 03 Production/
+|   |   |-- REV/
+|   |   |-- Box info/
+|   |   `-- Supplier drops/
+|   |-- 04 Media/
+|   |   |-- Renders/
+|   |   |-- KeyShot/
+|   |   |-- Photos/
+|   |   `-- Video/
+|   `-- 05 Commercial/
+|       |-- Instructions/
+|       |-- Presentations/
+|       |-- Pricing/
+|       `-- Product page/
+|-- Apex iPad pro 13 - M4 2024 (13PAPX4B)/
+|-- Apex Surface Pro 12, (590APX)/
+`-- _move_after_owner_review/
+    |-- to_root_archive/
+    |   |-- TEMP-not-to-use/
+    |   `-- OLD-replaced-products/
+    `-- to_root_deliveries/
+        `-- dated-transfer-bundles/</pre>
+            <div class="example-insight"><div class="insight-chip"><b>Navigation</b><span>SKU folders become the main working surface.</span></div><div class="insight-chip"><b>Safety</b><span>Temp and old folders are staged for review before archive.</span></div><div class="insight-chip"><b>Automation</b><span>Unknown files land in _common/_inbox instead of guessing a SKU.</span></div></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="example-grid" style="margin-top:18px">
+        <article class="example-panel">
+          <header>
+            <div>
+              <h3>BrandMe V2 current folder structure</h3>
+              <ul class="example-meta"><li>Root path: Stands/BrandMe V2 (140B)</li><li>Observed: main stand, accessory families, revision history, and a loose product brief</li></ul>
+            </div>
+            <span class="example-badge current">current</span>
+          </header>
+          <div class="example-body">
+<pre class="folder-tree"><strong>Stands/BrandMe V2 (140B)/</strong>
+|-- Product Brief_plus hub.pptx
+|-- accessories/
+|   |-- double base plate/
+|   |   |-- Production/
+|   |   |-- Renderings/
+|   |   |-- solid/
+|   |   |-- _Assets/
+|   |   |-- _Docs/
+|   |   |-- _Pics n Movies/
+|   |   `-- _Press/
+|   |-- Light kit/
+|   `-- printer tray/
+`-- Brandme/
+    |-- Production/
+    |   |-- 01 - BRAND ME STAND 150B-W/
+    |   |-- 02 - Brand V2 rev a-1st sample/
+    |   |-- 03 -BrandMe V2 - rev B -pre production sample/
+    |   |-- backlit panel/
+    |   |-- Box info/
+    |   |-- brandme V2 REV J 26.10.25/
+    |   |-- Brandme V2 REV-C-production/
+    |   |-- Brandme V2 REV-I from Glenn 300925/
+    |   `-- Specs/
+    |-- Renderings/
+    |   |-- 01- Renders/
+    |   |-- 02-BMv2-X13-pres/
+    |   |-- 04-design review 18.10.23/
+    |   |-- 05-T0/
+    |   |-- 06 - Solo 190224/
+    |   |-- 07 - animation/
+    |   |-- 08 - allianz/
+    |   |-- 09 - Solo REV C/
+    |   |-- 10 - Enclosures/
+    |   |-- 3 - X40/
+    |   |-- Grafics for renders/
+    |   `-- Key Files/
+    |-- solid/
+    |   |-- New folder/
+    |   |-- _CAD dev/
+    |   |-- _Electronics/
+    |   `-- _Support Models/
+    |-- _Assets/
+    |-- _Docs/
+    |-- _Pics n Movies/
+    |-- _Press/
+    `-- _Project Name (example)/</pre>
+            <p class="folder-note">Problem signal: BrandMe V2 already acts like a sub-product-line, but its stand, accessories, dated revisions, render projects, and brief are mixed under the old template.</p>
+          </div>
+        </article>
+
+        <article class="example-panel">
+          <header>
+            <div>
+              <h3>BrandMe V2 proposed folder structure</h3>
+              <ul class="example-meta"><li>Keep it under Stands unless the team promotes it to a root product line</li><li>Accessories become first-class SKU/accessory folders</li></ul>
+            </div>
+            <span class="example-badge proposed">proposed</span>
+          </header>
+          <div class="example-body">
+<pre class="folder-tree"><strong>Stands/BrandMe V2 (140B)/</strong>
+|-- _common/
+|   |-- _inbox/
+|   |-- Brief/
+|   |   `-- Product Brief_plus hub.pptx
+|   |-- Research/
+|   `-- Shared graphics/
+|-- _production-batches/
+|   |-- 2023-10-18_design-review/
+|   |-- 2024-02-19_solo/
+|   |-- 2025-09-30_glenn/
+|   `-- 2025-10-26_rev-j/
+|-- BrandMe V2 Stand (140B)/
+|   |-- 01 Brief/
+|   |   |-- Specs/
+|   |   `-- Product requirements/
+|   |-- 02 Engineering/
+|   |   |-- CAD/
+|   |   |-- Electronics/
+|   |   `-- Support Models/
+|   |-- 03 Production/
+|   |   |-- REV A sample/
+|   |   |-- REV B pre-production sample/
+|   |   |-- REV C production/
+|   |   |-- REV I Glenn/
+|   |   |-- REV J/
+|   |   `-- Box info/
+|   |-- 04 Media/
+|   |   |-- Renders/
+|   |   |-- Animation/
+|   |   |-- Enclosures/
+|   |   `-- Key Files/
+|   `-- 05 Commercial/
+|       |-- Presentations/
+|       |-- Instructions/
+|       `-- Press/
+|-- Double Base Plate/
+|   |-- 01 Brief/
+|   |-- 02 Engineering/
+|   |-- 03 Production/
+|   |-- 04 Media/
+|   `-- 05 Commercial/
+|-- Light Kit/
+|-- Printer Tray/
+`-- _move_after_owner_review/
+    `-- old-template-placeholders/</pre>
+            <div class="example-insight"><div class="insight-chip"><b>Clarity</b><span>BrandMe stand and accessories stop competing with support folders.</span></div><div class="insight-chip"><b>Revision control</b><span>Named REV work is visible inside production, while dated drops stay batched.</span></div><div class="insight-chip"><b>Scale</b><span>The same structure works for future BrandMe accessories.</span></div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">07</div>
+        <h2 class="section-title">Live Structure Simulation</h2>
+        <div class="section-hint">Before and proposed after, from real folders</div>
+        <div class="section-rule"></div>
+      </div>
+      <div class="scan-note">
+        Scan basis: these examples were read from the requested local Dropbox folders. This section is a visual simulation only; no folder moves, deletes, renames, archive writes, or Dropbox edits were performed.
+      </div>
+      <div class="simulation-grid">
+        <article class="sim-card">
+          <header>
+            <div>
+              <h3>Rise sub-family wrapper</h3>
+              <p class="sim-path">C:\Users\OriShavit\Dropbox\Product Team\product line_23.10.19\Stands\Rise (TCDP0) Updated 13.11.19</p>
+            </div>
+            <span class="sim-tag review">Needs owner review</span>
+          </header>
+          <div class="sim-body">
+            <div class="sim-flow">
+              <div class="sim-panel">
+                <div class="sim-label">Before <span>5 dirs, 0 files</span></div>
+<pre class="folder-tree"><strong>Rise (TCDP0) Updated 13.11.19/</strong>
+|-- Rise 10 (TCDP04)/
+|   `-- Rise 10/
+|-- Rise 20 (TCDP01)/
+|   |-- Rise 20/
+|   `-- Rise 20 with space/
+|-- Rise 40 (TCDP02)/
+|   |-- Production/
+|   |-- Renderings/
+|   |-- solid/
+|   |-- _Assets/
+|   |-- _Docs/
+|   |-- _Pics n Movies/
+|   `-- _Press/
+|-- Rise 60 (TCDP03)/
+`-- Rise Cling 20 (UCLGSTD01BW)/</pre>
+              </div>
+              <div class="sim-arrow">-&gt;</div>
+              <div class="sim-panel">
+                <div class="sim-label">Proposed after <span>sub-line plus SKUs</span></div>
+<pre class="folder-tree"><strong>Stands/Rise/</strong>
+|-- _common/
+|   |-- _inbox/
+|   `-- Research/
+|-- _production-batches/
+|-- Rise 10 (TCDP04)/
+|   |-- 01 Brief/
+|   |-- 02 Engineering/
+|   |-- 03 Production/
+|   |-- 04 Media/
+|   `-- 05 Commercial/
+|-- Rise 20 (TCDP01)/
+|-- Rise 40 (TCDP02)/
+|-- Rise 60 (TCDP03)/
+`-- Rise Cling 20 (UCLGSTD01BW)/</pre>
+              </div>
+            </div>
+            <div class="sim-summary">
+              <div class="alert warn"><strong>What changes</strong>The dated wrapper becomes a durable Rise sub-line under Stands. Each named SKU gets the five-lane structure instead of repeating raw 7-folder templates or inconsistent nested product-name folders.</div>
+              <ul class="sim-actions">
+                <li>Keep the SKU folders; do not flatten into the Stands root.</li>
+                <li>Rename the wrapper only after owner confirms the sub-line name.</li>
+                <li>Move shared Rise reference material to `_common`, not a random SKU.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="sim-card">
+          <header>
+            <div>
+              <h3>Rise 20 duplicate inner folders</h3>
+              <p class="sim-path">...\Stands\Rise (TCDP0) Updated 13.11.19\Rise 20 (TCDP01)</p>
+            </div>
+            <span class="sim-tag stop">Do not auto-merge</span>
+          </header>
+          <div class="sim-body">
+            <div class="sim-flow">
+              <div class="sim-panel">
+                <div class="sim-label">Before <span>2 competing SKU bodies</span></div>
+<pre class="folder-tree"><strong>Rise 20 (TCDP01)/</strong>
+|-- Rise 20/
+|   |-- Production/
+|   |-- Renderings/
+|   |-- solid/
+|   |-- _Assets/
+|   |-- _Docs/
+|   |-- _Pics n Movies/
+|   `-- _Press/
+`-- Rise 20 with space/
+    |-- Production/
+    |-- Renderings/
+    |-- solid/
+    |-- _Assets/
+    |-- _Docs/
+    |-- _Pics n Movies/
+    `-- _Press/</pre>
+              </div>
+              <div class="sim-arrow">-&gt;</div>
+              <div class="sim-panel">
+                <div class="sim-label">Proposed after <span>one active SKU, one review bucket</span></div>
+<pre class="folder-tree"><strong>Rise 20 (TCDP01)/</strong>
+|-- _inbox/
+|-- 01 Brief/
+|-- 02 Engineering/
+|-- 03 Production/
+|-- 04 Media/
+|-- 05 Commercial/
+`-- _move_after_owner_review/
+    |-- duplicate_inner_Rise 20/
+    `-- duplicate_inner_Rise 20 with space/</pre>
+              </div>
+            </div>
+            <div class="sim-summary">
+              <div class="alert error"><strong>What changes</strong>The duplicate inner folders are not safe to combine automatically. The simulation shows the target single-SKU surface and parks both current bodies for owner comparison before one is promoted.</div>
+              <ul class="sim-actions">
+                <li>Compare timestamps and contents before choosing the live source.</li>
+                <li>Use `_move_after_owner_review` as a staging concept, not an automatic deletion path.</li>
+                <li>After approval, migrate selected content into five lanes.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="sim-card">
+          <header>
+            <div>
+              <h3>BrandMe V2 root split</h3>
+              <p class="sim-path">C:\Users\OriShavit\Dropbox\Product Team\product line_23.10.19\Stands\BrandMe V2 (140B)</p>
+            </div>
+            <span class="sim-tag review">Needs owner review</span>
+          </header>
+          <div class="sim-body">
+            <div class="sim-flow">
+              <div class="sim-panel">
+                <div class="sim-label">Before <span>2 dirs, 1 loose brief</span></div>
+<pre class="folder-tree"><strong>BrandMe V2 (140B)/</strong>
+|-- accessories/
+|   |-- double base plate/
+|   |-- Light kit/
+|   `-- printer tray/
+|-- Brandme/
+|   |-- Production/
+|   |-- Renderings/
+|   |-- solid/
+|   |-- _Assets/
+|   |-- _Docs/
+|   |-- _Pics n Movies/
+|   |-- _Press/
+|   `-- _Project Name (example)/
+`-- Product Brief_plus hub.pptx</pre>
+              </div>
+              <div class="sim-arrow">-&gt;</div>
+              <div class="sim-panel">
+                <div class="sim-label">Proposed after <span>product plus accessories</span></div>
+<pre class="folder-tree"><strong>BrandMe V2 (140B)/</strong>
+|-- _common/
+|   |-- _inbox/
+|   `-- Brief/
+|       `-- Product Brief_plus hub.pptx
+|-- BrandMe V2 (140B)/
+|   |-- 01 Brief/
+|   |-- 02 Engineering/
+|   |-- 03 Production/
+|   |-- 04 Media/
+|   `-- 05 Commercial/
+|-- Double Base Plate/
+|-- Light Kit/
+`-- Printer Tray/</pre>
+              </div>
+            </div>
+            <div class="sim-summary">
+              <div class="alert warn"><strong>What changes</strong>The loose PowerPoint gets a governed common brief location. The main BrandMe stand and accessory items become explicit working folders instead of being hidden behind `Brandme` and lowercase `accessories` containers.</div>
+              <ul class="sim-actions">
+                <li>Owner decides whether accessories stay under BrandMe or promote to Stands-level SKUs.</li>
+                <li>Normalize `Brandme` to `BrandMe V2 (140B)` only after confirming naming.</li>
+                <li>Remove `_Project Name (example)` from active navigation after review.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="sim-card">
+          <header>
+            <div>
+              <h3>BrandMe V2 active body</h3>
+              <p class="sim-path">...\Stands\BrandMe V2 (140B)\Brandme</p>
+            </div>
+            <span class="sim-tag safe">Safe normalize</span>
+          </header>
+          <div class="sim-body">
+            <div class="sim-flow">
+              <div class="sim-panel">
+                <div class="sim-label">Before <span>valid template plus drift</span></div>
+<pre class="folder-tree"><strong>Brandme/</strong>
+|-- Production/
+|   |-- 01 - BRAND ME STAND 150B-W/
+|   |-- Brandme V2 REV-C-production/
+|   |-- brandme V2 REV J 26.10.25/
+|   |-- Box info/
+|   |-- Specs/
+|   `-- 140W-B-20251026T093125Z-1-001.zip
+|-- Renderings/
+|   |-- 01- Renders/
+|   |-- Grafics for renders/
+|   `-- Key Files/
+|-- solid/
+|   |-- New folder/
+|   `-- _CAD dev/
+|-- _Assets/
+|-- _Docs/
+|-- _Pics n Movies/
+`-- _Press/</pre>
+              </div>
+              <div class="sim-arrow">-&gt;</div>
+              <div class="sim-panel">
+                <div class="sim-label">Proposed after <span>five operating lanes</span></div>
+<pre class="folder-tree"><strong>BrandMe V2 (140B)/</strong>
+|-- _inbox/
+|-- 01 Brief/
+|   |-- PRD/
+|   `-- Specs/
+|-- 02 Engineering/
+|   |-- CAD/
+|   |-- BOM/
+|   `-- Electronics/
+|-- 03 Production/
+|   |-- REV/
+|   |-- Box info/
+|   `-- Supplier drops/
+|-- 04 Media/
+|   |-- Renders/
+|   |-- KeyShot/
+|   `-- Photos/
+|-- 05 Commercial/
+|   |-- Instructions/
+|   |-- Presentations/
+|   |-- Pricing/
+|   `-- Product page/
+`-- _move_after_owner_review/
+    `-- New folder/</pre>
+              </div>
+            </div>
+            <div class="sim-summary">
+              <div class="alert info"><strong>What changes</strong>The current folder is structurally close, so the simulation mostly remaps existing folders into lane names. `Grafics` becomes `Graphics` or `KeyShot` context, revision folders consolidate under production, and generic `New folder` is isolated for review.</div>
+              <ul class="sim-actions">
+                <li>Production revisions move under `03 Production/REV`.</li>
+                <li>Render projects and KeyShot files move under `04 Media`.</li>
+                <li>Generic or zip delivery material needs review before archive.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="sim-card">
+          <header>
+            <div>
+              <h3>3-Dots multi-SKU pattern</h3>
+              <p class="sim-path">C:\Users\OriShavit\Dropbox\Product Team\product line_23.10.19\Stands\3-Dots</p>
+            </div>
+            <span class="sim-tag safe">Safe normalize</span>
+          </header>
+          <div class="sim-body">
+            <div class="sim-flow">
+              <div class="sim-panel">
+                <div class="sim-label">Before <span>5 SKU folders</span></div>
+<pre class="folder-tree"><strong>3-Dots/</strong>
+|-- 3 Dot - iPad Air 11/
+|-- 3 Dot - iPad Air 13/
+|-- 3 Dot - iPad Pro 11/
+|-- 3 Dot - iPad Pro 13/
+`-- 3dots/
+    |-- Production/
+    |-- Renderings/
+    |-- solid/
+    |-- _Assets/
+    |-- _Docs/
+    |-- _Pics n Movies/
+    `-- _Press/</pre>
+              </div>
+              <div class="sim-arrow">-&gt;</div>
+              <div class="sim-panel">
+                <div class="sim-label">Proposed after <span>mostly same topology</span></div>
+<pre class="folder-tree"><strong>3-Dots/</strong>
+|-- _common/
+|   |-- _inbox/
+|   `-- Research/
+|-- 3-Dots iPad Air 11/
+|   |-- 01 Brief/
+|   |-- 02 Engineering/
+|   |-- 03 Production/
+|   |-- 04 Media/
+|   `-- 05 Commercial/
+|-- 3-Dots iPad Air 13/
+|-- 3-Dots iPad Pro 11/
+|-- 3-Dots iPad Pro 13/
+`-- 3-Dots General/
+    `-- _move_after_owner_review/</pre>
+              </div>
+            </div>
+            <div class="sim-summary">
+              <div class="alert info"><strong>What changes</strong>This is the positive control: the folder already behaves like a product family. The main work is naming normalization and converting each SKU from seven repeated folders into five lanes.</div>
+              <ul class="sim-actions">
+                <li>Add `_common/_inbox` for future ambiguous 3-Dots files.</li>
+                <li>Normalize `3 Dot` and `3dots` naming to one convention.</li>
+                <li>Preserve per-device SKU separation.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="sim-card">
+          <header>
+            <div>
+              <h3>Apex product-line cleanup</h3>
+              <p class="sim-path">C:\Users\OriShavit\Dropbox\Product Team\product line_23.10.19\Apex</p>
+            </div>
+            <span class="sim-tag stop">Do not auto-move</span>
+          </header>
+          <div class="sim-body">
+            <div class="sim-flow">
+              <div class="sim-panel">
+                <div class="sim-label">Before <span>29 dirs, 3 loose files</span></div>
+<pre class="folder-tree"><strong>Apex/</strong>
+|-- 01Apex ipad pro 11 TEMP-not to use/
+|-- 2025-01-19 APEX-SWELL 5 projects, updated design for production/
+|-- Apex - ipad pro 13 TEMP-not to use/
+|-- Apex iPad 10.9 10th gen 2023 (209IAPXB) (OLD) - Replaced with 209APX)/
+|-- APEX Galaxy Tab S10 FE+ (131GAPX)/
+|   |-- For Prototype/
+|   |-- Production/
+|   |-- Renderings/
+|   `-- solid/
+|-- Apex iPad pro 11 - M4 2024 (11PAPX4B)/
+|-- Apex iPad pro 13 - M4 2024 (13PAPX4B)/
+|-- production files for HIBA/
+|-- QA Tools/
+|-- _01 - common files/
+|-- model+sku list.pdf
+|-- model+sku list.xlsx
+`-- model,sku,cad,QA tester list.xlsx</pre>
+              </div>
+              <div class="sim-arrow">-&gt;</div>
+              <div class="sim-panel">
+                <div class="sim-label">Proposed after <span>governed product line</span></div>
+<pre class="folder-tree"><strong>Apex/</strong>
+|-- _common/
+|   |-- _inbox/
+|   |-- Model and SKU lists/
+|   |-- QA Tools/
+|   `-- Research/
+|-- _production-batches/
+|   |-- 2025-01-19_apex-swell/
+|   `-- HIBA/
+|-- _move_after_owner_review/
+|   |-- TEMP-not-to-use/
+|   `-- OLD-replaced/
+|-- Apex Galaxy Tab S10 FE+ (131GAPX)/
+|   |-- 01 Brief/
+|   |-- 02 Engineering/
+|   |-- 03 Production/
+|   |-- 04 Media/
+|   `-- 05 Commercial/
+|-- Apex iPad Pro 11 - M4 2024 (11PAPX4B)/
+`-- Apex iPad Pro 13 - M4 2024 (13PAPX4B)/</pre>
+              </div>
+            </div>
+            <div class="sim-summary">
+              <div class="alert error"><strong>What changes</strong>Apex is a full product-line restructure, not a single rename. The simulation separates active SKU folders, common model lists, QA tools, supplier production batches, old/temp candidates, and delivery folders.</div>
+              <ul class="sim-actions">
+                <li>Loose model-list files move to `_common/Model and SKU lists`.</li>
+                <li>HIBA and dated Apex-Swell drops become production batches or deliveries.</li>
+                <li>Temp and OLD folders require owner confirmation before archive.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="sim-card">
+          <header>
+            <div>
+              <h3>POWER MOVE Lift casing and delivery drift</h3>
+              <p class="sim-path">C:\Users\OriShavit\Dropbox\Product Team\product line_23.10.19\POWER MOVE\Lift</p>
+            </div>
+            <span class="sim-tag review">Needs owner review</span>
+          </header>
+          <div class="sim-body">
+            <div class="sim-flow">
+              <div class="sim-panel">
+                <div class="sim-label">Before <span>8 dirs, 2 loose files</span></div>
+<pre class="folder-tree"><strong>Lift/</strong>
+|-- kEY FILES/
+|   |-- all.bip
+|   `-- t side+s side.bip
+|-- Production/
+|   |-- Lift REV  (not final name)/
+|   |-- Lift REV - X/
+|   |-- New folder/
+|   |-- REV A/
+|   |-- specs/
+|   `-- drive-download-20230724T091557Z-001.zip
+|-- Renderings/
+|   |-- 01/
+|   |-- 01-renders/
+|   |-- addtional renders/
+|   |-- Grafics for renders/
+|   `-- key files/
+|-- _Docs/
+|-- _Press/
+|-- LIFT - Shortcut.lnk
+`-- Product Brief_PowerMove_02.pptx</pre>
+              </div>
+              <div class="sim-arrow">-&gt;</div>
+              <div class="sim-panel">
+                <div class="sim-label">Proposed after <span>single SKU surface</span></div>
+<pre class="folder-tree"><strong>POWER MOVE/Lift/</strong>
+|-- _inbox/
+|-- 01 Brief/
+|   `-- Product Brief_PowerMove_02.pptx
+|-- 02 Engineering/
+|   |-- CAD/
+|   `-- Support Models/
+|-- 03 Production/
+|   |-- REV/
+|   |-- Specs/
+|   `-- Supplier drops/
+|-- 04 Media/
+|   |-- Renders/
+|   |-- KeyShot/
+|   `-- Graphics/
+|-- 05 Commercial/
+|-- _deliveries/
+|   `-- drive-download-20230724T091557Z-001.zip
+`-- _move_after_owner_review/
+    |-- New folder/
+    `-- LIFT - Shortcut.lnk</pre>
+              </div>
+            </div>
+            <div class="sim-summary">
+              <div class="alert warn"><strong>What changes</strong>`kEY FILES`, `key files`, and KeyShot render projects converge under `04 Media/KeyShot`. Briefs move to `01 Brief`, production revisions move to `03 Production/REV`, and transfer zip material becomes a delivery candidate.</div>
+              <ul class="sim-actions">
+                <li>Fix casing and spelling drift: `kEY FILES`, `Grafics`, `addtional`.</li>
+                <li>Keep shortcuts and generic `New folder` in owner-review staging.</li>
+                <li>Do not infer final revision names automatically.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">08</div>
+        <h2 class="section-title">Optimization Contribution Graphic</h2>
+        <div class="section-hint">What each proposal improves</div>
+        <div class="section-rule"></div>
+      </div>
+      <article class="card">
+        <div class="card-body">
+          <div class="grid-2">
+            <div class="stack">
+              <div class="map-node risk"><div class="map-title">5,568 empty folders</div><div class="map-sub">Template placeholders and abandoned reference folders create navigation noise.</div></div>
+              <div class="map-node risk"><div class="map-title">253 SOP errors</div><div class="map-sub">Mostly temp/not-to-use markers, typos, loose root files, and casing drift.</div></div>
+              <div class="map-node risk"><div class="map-title">SKU ambiguity</div><div class="map-sub">Product line is often clear before exact SKU is safe to infer.</div></div>
+            </div>
+            <div class="stack">
+              <div class="map-node clean"><div class="map-title">Five lanes</div><div class="map-sub">Reduces repeated placeholders and groups work by actual operating purpose.</div></div>
+              <div class="map-node clean"><div class="map-title">Inbox and batches</div><div class="map-sub">Cuts wrong-SKU placement and gives delivery drops a named destination.</div></div>
+              <div class="map-node clean"><div class="map-title">Archive and shared zones</div><div class="map-sub">Separates old and reference material from active product work.</div></div>
+            </div>
+          </div>
+          <div class="contribution-strip">
+            <div class="contrib"><strong>Navigation</strong><span>Fewer empty folders to scan.</span></div>
+            <div class="contrib"><strong>Routing</strong><span>Safer default landing zone.</span></div>
+            <div class="contrib"><strong>Review</strong><span>Human review only where it matters.</span></div>
+            <div class="contrib"><strong>Search</strong><span>Consistent lane names improve retrieval.</span></div>
+            <div class="contrib"><strong>Scale</strong><span>Works for product families and accessories.</span></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">09</div>
+        <h2 class="section-title">Optimization Proposals</h2>
+        <div class="section-hint">Implementation sequence</div>
+        <div class="section-rule"></div>
+      </div>
+      <div class="grid-3">
+        <article class="card"><div class="card-head"><div class="card-num">1</div><h3 class="card-title">Adopt governed root zones</h3></div><div class="card-body">Add <code>_shared</code>, <code>_archive</code>, and <code>_deliveries</code> as explicit system destinations. Do not delete or auto-archive without owner review.</div></article>
+        <article class="card"><div class="card-head"><div class="card-num">2</div><h3 class="card-title">Use product common inboxes</h3></div><div class="card-body">Route ambiguous product-line files into <code>ProductLine/_common/_inbox</code> until a human confirms the correct SKU lane.</div></article>
+        <article class="card"><div class="card-head"><div class="card-num">3</div><h3 class="card-title">Pilot five-lane SKUs</h3></div><div class="card-body">Use new products first. Keep the current 7-folder SOP live until config, tests, and operator runbooks are updated.</div></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">10</div>
+        <h2 class="section-title">Review Findings Already Addressed</h2>
+        <div class="section-hint">What the agent/SOP work already improved</div>
+        <div class="section-rule"></div>
+      </div>
+      <article class="card">
+        <div class="card-body">
+          <table class="table">
+            <thead><tr><th>Finding</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>False positive TEMP in template</td><td>Fixed with word-boundary matching.</td></tr>
+              <tr><td>Shared utility folders audited as products</td><td>Fixed with ignored product directory rules.</td></tr>
+              <tr><td>Audit noise</td><td>Reduced from 993 errors to 253 errors after exclusions.</td></tr>
+              <tr><td>Deletion risk</td><td>Guardrail is explicit: backup first, rollback point second, delete third.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">11</div>
+        <h2 class="section-title">Presentation Narrative</h2>
+        <div class="section-hint">How to explain the change</div>
+        <div class="section-rule"></div>
+      </div>
+      <div class="flow">
+        <article class="card"><div class="card-head"><div class="card-num">Before</div><h3 class="card-title">Many folders, unclear intent</h3></div><div class="card-body">The current system contains useful history, but active SKU work is mixed with shared resources, placeholders, old folders, and deliveries.</div></article>
+        <div class="flow-arrow">-&gt;</div>
+        <article class="card"><div class="card-head"><div class="card-num">After</div><h3 class="card-title">Fewer lanes, stronger rules</h3></div><div class="card-body">The proposed system keeps the same product knowledge, but separates active work from common material, production batches, archive, and deliveries.</div></article>
+      </div>
+    </section>
+
+    <div class="footer">Prepared as a standalone HTML review for Compulocks filing-system architecture discussion. Proposed structure is not the live automation contract until rules, tests, and runbooks are updated.</div>
+  </main>
+</body>
+</html>

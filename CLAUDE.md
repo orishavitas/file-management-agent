@@ -42,6 +42,7 @@
 ## Instruction precedence
 - If a repo-local or user-provided `system/agent-instructions` file exists, load and follow it before implementation work.
 - If project guidance lives in an external vault, the vault path must be provided explicitly; once provided, its rules/guides are treated as active operating constraints.
+
 ---
 
 ## Nexus Harness

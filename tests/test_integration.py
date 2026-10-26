@@ -242,9 +242,9 @@ def test_handler_routes_sku_file_to_existing_sku_subfolder(env):
     assert len(pending) == 1
     item = pending[0]
     assert item["product"] == "Apex"
-    assert item["subfolder"] == "Production/Specs"
-    assert item["dest_path"] == str(sku_dir / "Production" / "Specs" / "apex_datasheet_11PAPX4B.pdf")
+    assert item["subfolder"] == "Production/Spec Sheet"
+    assert item["dest_path"] == str(sku_dir / "Production" / "Spec Sheet" / "apex_datasheet_11PAPX4B.pdf")
 
     _approve_items(pending, env["queue"], env["mover"])
 
-    assert (sku_dir / "Production" / "Specs" / "apex_datasheet_11PAPX4B.pdf").exists()
+    assert (sku_dir / "Production" / "Spec Sheet" / "apex_datasheet_11PAPX4B.pdf").exists()

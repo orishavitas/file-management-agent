@@ -8,14 +8,14 @@ def fake_product_line(tmp_path):
     """Create a minimal fake product line with some gaps."""
     # Apex (standard template) — missing some folders
     apex = tmp_path / "Apex"
-    (apex / "Renderings" / "01-renders").mkdir(parents=True)
-    (apex / "solid" / "_CAD dev").mkdir(parents=True)
-    # Missing: _Docs/Quotes, _Docs/BOM, Production/Specs, etc.
+    (apex / "Rendering" / "Renders").mkdir(parents=True)
+    (apex / "Development" / "Cad files").mkdir(parents=True)
+    # Missing: Documents/Incoming/Quotes, Production/BOM, Production/Spec Sheet, etc.
 
     # Swell (standard template) — complete enough
     swell = tmp_path / "Swell"
-    (swell / "Renderings" / "01-renders").mkdir(parents=True)
-    (swell / "_Docs" / "Quotes").mkdir(parents=True)
+    (swell / "Rendering" / "Renders").mkdir(parents=True)
+    (swell / "Documents" / "Incoming" / "Quotes").mkdir(parents=True)
 
     return tmp_path
 
@@ -37,7 +37,7 @@ def test_scanner_finds_missing_folders(fake_product_line, rules_path):
     assert apex_entry is not None
     missing = apex_entry["missing"]
     assert len(missing) > 0
-    assert "_Docs/Quotes" in missing
+    assert "Documents/Incoming/Quotes" in missing
 
 
 def test_scanner_skips_archive_products(fake_product_line, rules_path):

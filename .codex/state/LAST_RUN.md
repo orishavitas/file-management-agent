@@ -1,5 +1,47 @@
 # Last Run
 
+## 2026-05-18 - LLM Context Pack
+
+What changed:
+- Reviewed the repo baseline files that explain and maintain the project: `AGENTS.md`, `CLAUDE.md`, `README.md`, `TODO.md`, `CHANGELOG.md`, `.codex/state/*`, core docs, SOP docs, config rules, Graphify report, and Helm/tooling config.
+- Added `docs/llm-context-pack.md` as a single portable briefing packet for another LLM.
+- Updated `CHANGELOG.md`, `TODO.md`, and `AGENTS.md` so the packet is tracked as a maintained project artifact.
+
+Commands run:
+- `powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.codex\skills\codex-session-monitor\scripts\Start-CodexSessionMonitor.ps1"`
+- `Get-Content graphify-out\GRAPH_REPORT.md`
+- `rg --files ...` to identify baseline docs/config/scripts.
+- Focused `Get-Content` reads across governance, plan, SOP, config, Graphify, and state files.
+
+Result:
+- Session monitor was already running.
+- Context pack created at `docs/llm-context-pack.md`.
+- No live Dropbox mutation, deletion, commit, push, or external API call was performed.
+
+Next safe step:
+- Feed `docs/llm-context-pack.md` to the target LLM, optionally with `docs/filing-system-architecture-review.html`, `docs/structure-analysis.md`, `config/filing-rules.yaml`, and `config/structure-sop.yaml`.
+
+## 2026-05-14 - Filing System Architecture Review HTML
+
+What changed:
+- Added `docs/filing-system-architecture-review.html` as a standalone Compulocks-styled architecture review for the filing system.
+- Added concrete current-vs-proposed folder examples for `Apex` and `Stands/BrandMe V2 (140B)`, including live folder metrics and readable ASCII trees.
+- Updated `CHANGELOG.md` and `TODO.md` to record the review artifact and example expansion.
+
+Commands run:
+- `rg -n "Concrete Product Examples|Apex current folder structure|Apex proposed folder structure|BrandMe V2 current folder structure|BrandMe V2 proposed folder structure|Optimization Contribution Graphic" docs\filing-system-architecture-review.html`
+- `rg -n "[^\x00-\x7F]" docs\filing-system-architecture-review.html`
+- `rg -n "section-num|section-title" docs\filing-system-architecture-review.html`
+- `graphify update .`
+
+Result:
+- HTML artifact restored and verified to contain sections 01 through 10, including section 06 concrete product examples.
+- ASCII/non-ASCII check for the HTML returned no matches.
+- `graphify update .` was blocked because `graphify` is not available on PATH in this shell.
+
+Next safe step:
+- Restore/install the Graphify CLI on PATH, then rerun `graphify update .` from the repo root.
+
 ## 2026-05-05 - Helm Dashboard MVP Scaffold
 
 What changed:

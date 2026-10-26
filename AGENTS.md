@@ -34,6 +34,13 @@ Updated by Ralph iterations. Records confirmed patterns and gotchas.
 - Monday SOP reporting is a post-audit side effect: only `error` severity violations are candidates, dedupe searches must include the `[SOP]` item prefix and violation path, and tests must inject/mock MCP calls instead of touching the real board.
 - Helm dashboard coexists with the Python agent as a root-level Next.js app; keep its flat directories (`app/`, `components/`, `lib/`, `drizzle/`) and do not move it under `src/`.
 - Helm provider credentials must stay server-side: GitHub stores installation IDs, and Vercel tokens are encrypted with AES-256-GCM using `ENCRYPTION_KEY`.
+- `docs/llm-context-pack.md` is the portable repo briefing for another LLM; refresh it when project direction, completed work, open work, or safety/maintenance rules materially change.
+- Filing-system SOP artifacts iterate in named versions (v1 five-lane proposal, v2 product-shape fork) rather than replacing each other; when reviewing a new proposal, diff it explicitly against the prior version instead of treating it as a fresh start.
+- The v2 product-shape fork (Family / standalone / standalone + accessories) is confirmed intent: tied accessories get the complete lane structure, not a lightweight subset, because they carry their own SKU, renders, and CAD.
+- The user's own hand-built folder at `Dropbox/Product Team/product line_23.10.19/New folder structure concpet  - base tree` (note double space before "- base tree") is the actual source of truth for the v2 shape — not any review deck's reinterpretation of it. Its real lane names are `Development` (Cad files, External References, Research), `Documents` (Incoming: MRD/QA documentation/Quotes, Internal, Outgoing: Instructions/PRD/Product Brief/Spec Sheet), `Media` (Incoming/Internal), `Presentations` (Client/Internal), `Production` (BOM, Production Files, Production QA Tests, Production Graphics, Spec Sheet), `Rendering` (Keyshot Files, Rendering Graphics, Renders). Read that folder directly before trusting any prior summary of it.
+- SKU 01 vs. SKU 02 in the base tree are identical placeholder representatives — SKU 02's thinner listing is just an unfleshed-out example, not a designed difference. Every SKU-level product gets the full lane set uniformly.
+- When restructuring a real product folder end-to-end (scan -> propose -> apply -> verify), dry-run the apply script against a throwaway sandbox copy of the target folder first, not just the real folder with a backup. Backups protect against data loss; sandbox dry-runs catch logic bugs (missing lane rules, pipeline-ordering bugs where a later "explicit flag" pass runs after an earlier general sweep already moved the file) before they touch anything real.
+- When a restructure script both (a) walks a source tree with a general lane-mapping rule and (b) has special-case redirect logic for specific files/subtrees (junk, known duplicates, cross-product misfiles), the special-case logic must run before the general sweep, or intercept per-file inside the same walk — never as a separate pass afterward, since by then the general sweep has already relocated the file to its normal destination and the special-case code silently finds nothing.
 
 ## Gotchas
 - This environment may not have `uv` or `pytest` installed even though repo instructions assume them; verification may be blocked unless the toolchain is installed.
@@ -47,6 +54,8 @@ Updated by Ralph iterations. Records confirmed patterns and gotchas.
 - Windows cannot reliably create test paths with trailing spaces through normal `Path.mkdir`; test trailing-whitespace detection at the validator name-check layer instead of relying on filesystem traversal.
 - This sandbox may deny access to the default pytest temp directory and generated `--basetemp` directories; use an approved/elevated pytest run with an explicit temp path when tmp_path setup fails with `PermissionError`.
 - Helm linting is intentionally scoped to TypeScript app paths because repo-level `eslint .` can fail on old inaccessible Python pytest temp directories on Windows.
+- When building interactive HTML Artifacts with a collapsible tree UI: a CSS class toggled onto an `<li>` (e.g. `collapsed-hidden`) will silently no-op if the stylesheet rule is scoped to a class combination that only exists on a different descendant element (e.g. `.node.collapsed-hidden` when `.node` is a child `<div>`, not the `<li>` itself) — match the selector to the exact element the JS mutates.
+- Never put `overflow-x:hidden` on `html, body` in an Artifact meant to scroll — inside the artifact's sandboxed iframe it can suppress the whole page's vertical scroll, not just horizontal overflow. Scope horizontal-overflow fixes to the specific wide component (`overflow-x:auto` on the table/tree/nav container) instead.
 
 ## graphify
 
@@ -56,6 +65,7 @@ Rules:
 - Before answering architecture or codebase questions, read graphify-out/GRAPH_REPORT.md for god nodes and community structure
 - If graphify-out/wiki/index.md exists, navigate it instead of reading raw files
 - After modifying code files in this session, run `graphify update .` to keep the graph current (AST-only, no API cost)
+
 ---
 
 ## Nexus Dispatch Contract

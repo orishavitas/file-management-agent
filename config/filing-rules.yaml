@@ -27,6 +27,22 @@
 #   by default. Direct SKU/template filing should only happen when the
 #   router has enough SKU and subfolder certainty.
 #
+# V2 STRUCTURE (folder_templates.standard):
+#   Cut over to the user's own hand-built base tree at
+#   "Dropbox/Product Team/product line_23.10.19/New folder structure
+#   concpet  - base tree" (family / standalone / standalone+accessories
+#   fork). Every SKU-level product folder gets the same six lanes —
+#   Development, Documents, Media, presentations, Production, Rendering —
+#   regardless of family/standalone/standalone+accessories shape. Tied
+#   accessories get the full lane set too, not a lightweight subset.
+#   Typos in the base tree were corrected here per TODO.md:
+#   Exterenal Refrences -> External References, Prodoction Files ->
+#   Production Files, Rendering Gprahics -> Rendering Graphics,
+#   presentations -> Presentations (casing), QA doucmentations -> QA
+#   documentation.
+#   `minimal` is retired for real products; kept only for pure grouping
+#   entries that still want zero enforced structure (see `collection`).
+#
 # TWO-TIER SCORING SYSTEM:
 #   confidence: HIGH/MEDIUM/LOW
 #     Human-set static rule quality. Describes how reliably this rule
@@ -205,6 +221,34 @@ products:
     type: collection
     folder_template: collection
 
+  - name: BrandMe V2
+    aliases: [brandme v2, brandme, brand me, "140b", "140w", "150b", "150w"]
+    sku_prefix: "90"          # BrandMe part numbers observed as 90xxx (e.g. 90300, 90361)
+    status: active
+    type: product
+    folder_template: standard
+
+  - name: Double Base Plate
+    aliases: [double base plate, "lbpb", "lbpw"]
+    sku_prefix: LBP
+    status: active
+    type: accessory
+    folder_template: standard
+
+  - name: Light Kit
+    aliases: [light kit, "lk01"]
+    sku_prefix: LK
+    status: active
+    type: accessory
+    folder_template: standard
+
+  - name: Printer Tray
+    aliases: [printer tray, "bmtray"]
+    sku_prefix: BMTRAY
+    status: active
+    type: accessory
+    folder_template: standard
+
 
 # ============================================================
 # SECTION 2 — FILING RULES
@@ -223,67 +267,91 @@ keyword_rules:
 
   - label: Quote / Pricing
     keywords: [quote, quotation, pricing, price list, offerta, הצעת מחיר]
-    subfolder: _Docs/Quotes
+    subfolder: Documents/Incoming/Quotes
     confidence: HIGH
     certainty: 5
 
-  - label: Product Brief / Spec / PRD
-    keywords: [brief, prd, spec, specification, requirements, req]
-    subfolder: _Assets/Brief _PRD
+  - label: Product Brief
+    keywords: [brief, requirements, req]
+    subfolder: Documents/Outgoing/Product Brief
+    confidence: HIGH
+    certainty: 4
+
+  - label: PRD
+    keywords: [prd]
+    subfolder: Documents/Outgoing/PRD
     confidence: HIGH
     certainty: 4
 
   - label: Bill of Materials
     keywords: [bom, bill of materials, bill-of-materials]
-    subfolder: _Docs/BOM
+    subfolder: Production/BOM
     confidence: HIGH
     certainty: 5
 
   - label: Instruction / Manual / Assembly
     keywords: [instruction, manual, user guide, assembly guide, install guide, הוראות]
-    subfolder: _Press/Instructions
+    subfolder: Documents/Outgoing/Instructions
     confidence: HIGH
     certainty: 5
 
   - label: Rendering / Visualization
-    keywords: [render, rendering, visualization, visual, keyshot]
-    subfolder: Renderings/01-renders
+    keywords: [render, rendering, visualization, visual]
+    subfolder: Rendering/Renders
+    confidence: HIGH
+    certainty: 4
+
+  - label: KeyShot
+    keywords: [keyshot]
+    subfolder: Rendering/Keyshot Files
     confidence: HIGH
     certainty: 4
 
   - label: Photo / Photo shoot
     keywords: [photo, pic, picture, photo shoot, photoshoot, lifestyle]
-    subfolder: _Pics n Movies/01
+    subfolder: Media/Incoming
     confidence: HIGH
     certainty: 3
 
-  - label: Presentation / Deck
+  - label: Presentation / Deck (client-facing)
     keywords: [presentation, deck, pitch, catalog, catalogue]
-    subfolder: _Press/presentations
+    subfolder: Presentations/Client Presentations
     confidence: HIGH
     certainty: 4
 
   - label: Logo / Brand / Artwork
     keywords: [logo, brand, graphic, artwork, branding]
-    subfolder: _Press/logo + graphics
+    subfolder: Production/Production Graphics
     confidence: HIGH
     certainty: 4
 
   - label: Vendor Pricing
     keywords: [vendor price, vendor pricing, factory price, supplier price, cost sheet]
-    subfolder: _Docs/pricing for vendor
+    subfolder: Documents/Incoming/Quotes
     confidence: HIGH
     certainty: 4
 
   - label: Packaging / Box
     keywords: [box, packaging, carton, package, אריזה]
-    subfolder: Production/Box info
+    subfolder: Production/Production Files
     confidence: HIGH
     certainty: 4
 
   - label: Technical Specification
-    keywords: [tech spec, technical spec, datasheet, data sheet]
-    subfolder: Production/Specs
+    keywords: [tech spec, technical spec, datasheet, data sheet, spec, specification]
+    subfolder: Production/Spec Sheet
+    confidence: HIGH
+    certainty: 4
+
+  - label: QA Documentation
+    keywords: [qa test, qa doc, qa report, quality assurance]
+    subfolder: Documents/Incoming/QA documentation
+    confidence: HIGH
+    certainty: 4
+
+  - label: MRD
+    keywords: [mrd, market requirements]
+    subfolder: Documents/Incoming/MRD
     confidence: HIGH
     certainty: 4
 
@@ -293,19 +361,19 @@ extension_rules:
 
   - label: CAD / SolidWorks files
     extensions: [.sldprt, .sldasm, .step, .stp, .x_t, .3mf, .igs, .iges, .stl, .f3d, .sat]
-    subfolder: solid/_CAD dev
+    subfolder: Development/Cad files
     confidence: HIGH
     certainty: 5
 
   - label: KeyShot render project
-    extensions: [.bip]
-    subfolder: Renderings/Key Files
+    extensions: [.bip, .ksp]
+    subfolder: Rendering/Keyshot Files
     confidence: HIGH
     certainty: 5
 
   - label: Images (default → renders)
     extensions: [.png, .jpg, .jpeg, .tiff, .tif, .webp, .psd, .ai, .svg]
-    subfolder: Renderings/01-renders
+    subfolder: Rendering/Renders
     confidence: MEDIUM
     certainty: 2
     # Note: confidence MEDIUM because a .png could be a photo or a render.
@@ -313,32 +381,32 @@ extension_rules:
 
   - label: Spreadsheets
     extensions: [.xlsx, .xls, .csv, .numbers]
-    subfolder: _Docs
+    subfolder: Documents/Incoming
     confidence: MEDIUM
     certainty: 2
 
   - label: Presentations
     extensions: [.pptx, .ppt, .key]
-    subfolder: _Press/presentations
+    subfolder: Presentations/Internal Presentations
     confidence: HIGH
     certainty: 4
 
   - label: Video
     extensions: [.mp4, .mov, .avi, .mkv, .m4v]
-    subfolder: _Pics n Movies/01
+    subfolder: Media/Internal
     confidence: HIGH
     certainty: 5
 
   - label: Archives (cannot classify without extracting)
     extensions: [.zip, .rar, .7z, .tar, .gz]
-    subfolder: _Docs
+    subfolder: _common/_inbox
     confidence: LOW
     certainty: 1
     # LOW because zip contents are unknown. Review manually.
 
   - label: Word / Documents
     extensions: [.docx, .doc, .pages, .rtf]
-    subfolder: _Docs
+    subfolder: Documents/Internal
     confidence: MEDIUM
     certainty: 2
 
@@ -353,36 +421,67 @@ extension_rules:
 folder_templates:
 
   standard:
-    # Full product with active design, production, and marketing
-    - Production/Box info
-    - Production/Specs
-    - Renderings/01-renders
-    - Renderings/Grafics for renders
-    - Renderings/Key Files
-    - solid/_CAD dev
-    - solid/_Electronics
-    - solid/_Support Models
-    - _Assets/Brief _PRD
-    - _Assets/Mail
-    - _Assets/Research
-    - _Assets/Tech info
-    - _Docs/BOM
-    - _Docs/pricing for vendor
-    - _Docs/Quotes
-    - _Pics n Movies/01
-    - _Press/Instructions
-    - _Press/logo + graphics
-    - _Press/presentations
-    - _Press/product page
+    # Matches the user's hand-built base tree exactly (typos corrected
+    # per TODO.md). Every SKU-level product (family, standalone, or
+    # standalone+accessories) gets this full set — tied accessories are
+    # not given a lighter subset. Confirmed with owner (2026-07-20):
+    # SKU 01 and SKU 02 in the base tree are identical placeholder
+    # representatives; SKU 02's thinner listing was simply never
+    # fleshed out a second time, not a designed difference.
+    - Development/Cad files
+    - Development/External References/Electronics
+    - Development/External References/Support Files
+    - Development/Research/locks
+    - Development/Research/tablets
+    - Documents/Incoming/MRD
+    - Documents/Incoming/QA documentation
+    - Documents/Incoming/Quotes
+    - Documents/Internal
+    - Documents/Outgoing/Instructions
+    - Documents/Outgoing/PRD
+    - Documents/Outgoing/Product Brief
+    - Documents/Outgoing/Spec Sheet
+    - Media/Incoming
+    - Media/Internal
+    - Presentations/Client Presentations
+    - Presentations/Internal Presentations
+    - Production/BOM
+    - Production/Production Files
+    - Production/Production QA Tests
+    - Production/Production Graphics
+    - Production/Spec Sheet
+    - Rendering/Keyshot Files
+    - Rendering/Rendering Graphics
+    - Rendering/Renders
 
   minimal:
-    # Simple product or accessory — just the essentials
-    - _Docs/Quotes
-    - _Assets/Brief _PRD
+    # Retired for real products under v2 — every product uses `standard`.
+    # Kept only so existing product entries that reference it don't break;
+    # do not assign to new products.
+    - Documents/Outgoing/Product Brief
+    - Documents/Incoming/Quotes
 
   collection:
     # Group folder (Verifone, Accessories, Stands) — no structure enforced
     []
+
+# ============================================================
+# SECTION 3B — PRODUCT-LINE GOVERNANCE ZONES
+# These sit alongside product folders at the product-line root
+# (e.g. "Stands/BrandMe V2 (140BW)/"), not inside any one product.
+# Not part of the base tree itself, and not enforced by
+# folder_templates (which is per-product), but carried over from
+# v1 as expected root-level conventions until the base tree's
+# owner explicitly confirms where they attach (family level, SKU
+# level, or both — open TODO item).
+# ============================================================
+#   _common/_inbox               - unresolved/low-confidence incoming files
+#   _common/Brief                - product-line-level shared brief material
+#   _common/Research              - shared research not tied to one SKU
+#   _production-batches           - dated/ambiguous historical drops with
+#                                    no clear per-SKU REV lineage
+#   _move_after_owner_review      - staged cruft/duplicates/placeholders;
+#                                    never auto-deleted, always owner-triaged
 
 
 # ============================================================
@@ -400,6 +499,8 @@ ignore:
   - ".DS_Store"      # macOS folder metadata
   - "~$*"            # Office lock files (open documents)
   - "*.lnk"          # Windows shortcuts
+  - "*.tmp$$"        # Incomplete transfer artifacts (trailing $$ variant)
+  - "console.log"    # Stray tool/browser logs dropped into product folders
 
 
 # ============================================================
